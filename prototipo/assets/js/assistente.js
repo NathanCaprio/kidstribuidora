@@ -69,10 +69,13 @@
     }
 
     // pedido direto: "quero 6 milho predilecta"
-    const order = q.match(/\b(quero|adiciona|adicione|coloca|coloque|manda|bota|separa|me ve|me da)\b.*?(\d+)\s*(?:x|un|unid\w*|fardos?|caixas?|pacotes?|pcts?)?\s+(?:de\s+)?(.+)/);
+    const order = q.match(/\b(quero|adiciona|adicione|coloca|coloque|manda|bota|separa|me ve|me da)\b.*?(\d+)\s*(x|un|unid\w*|fardos?|caixas?|cx|pacotes?|pcts?)?\s+(?:de\s+)?(.+)/);
     if (order) {
       const qty = parseInt(order[2], 10);
-      const hits = K.search(clean(order[3]), { all: false }).filter(p => !p.off);
+      let hits = K.search(clean(order[4]), { all: false }).filter(p => !p.off);
+      // "2 fardos de saco kraft" deve escolher o fardo, não a unidade
+      const pack = /^(fardo|caixa|cx)/.test(order[3] || '') ? /fardo|caixa/i : /^un/.test(order[3] || '') ? /unidade/i : null;
+      if (pack && hits.some(p => pack.test(p.name))) hits = hits.filter(p => pack.test(p.name));
       if (hits[0] && qty > 0 && qty < 1000) {
         const p = hits[0]; K.addToCart(p.id, qty, true);
         const u = K.unitPrice(p, qty), t = p.tiers[0];
@@ -93,7 +96,7 @@
       const t = K.cartTotals();
       if (!t.items) return reply('<p>Seu carrinho ainda está vazio. Quer uma sugestão para o seu tipo de negócio?</p>', { sugs: START_SUGS.slice(0, 2) });
       setTimeout(K.openCart, 900);
-      return reply(`<p>Você tem <b>${t.items} itens</b> no carrinho, total de <b>${K.brl(t.total)}</b>${t.saved > .001 ? `, já com <b>${K.brl(t.saved)}</b> de desconto de atacado` : ''}. Abri o carrinho para você finalizar.</p>`);
+      return reply(`<p>Você tem <b>${t.items} itens</b> no carrinho, total de <b>${K.brl(t.total)}</b>${t.saved > .001 ? `, já com <b>${K.brl(t.saved)}</b> de desconto de atacado` : ''}. Abri o carrinho: é só tocar em <b>Enviar pedido pelo WhatsApp</b> que a equipe confirma com você.</p>`);
     }
 
     const kit = KITS.find(k => k.re.test(q));
@@ -114,7 +117,7 @@
     }
 
     if (/pag|pix|cartao|credito|debito|dinheiro|boleto|parcel/.test(q))
-      return reply('<p>Aceitamos <b>Pix, cartão e dinheiro</b>.</p><p>No site, o Pix é confirmado na hora. Cartão e dinheiro você paga na entrega ou na retirada.</p><p>Para condições de faturamento para empresas, um atendente te ajuda.</p>' + HANDOFF, { sugs: ['Qual o prazo de entrega?', 'Tem pedido mínimo?'] });
+      return reply('<p>Aceitamos <b>Pix, cartão e dinheiro</b>.</p><p>Você monta o pedido aqui no site e envia pelo WhatsApp. A equipe confirma o valor e combina o pagamento com você: Pix, ou cartão e dinheiro na entrega ou na retirada.</p>' + HANDOFF, { sugs: ['Qual o prazo de entrega?', 'Tem pedido mínimo?'] });
 
     if (/minimo|valor minimo|pedido pequeno/.test(q))
       return reply('<p><b>Não temos pedido mínimo!</b> Pode pedir só o que precisa, quando precisar.</p>', { sugs: ['Qual o prazo de entrega?', 'Tem desconto comprando mais?'] });

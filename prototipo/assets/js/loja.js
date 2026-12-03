@@ -64,6 +64,9 @@
   // ---------- carrinho ----------
   let cart = {};
   try { cart = JSON.parse(localStorage.getItem('ki-cart') || '{}'); } catch (e) { cart = {}; }
+  let notes = {};
+  try { notes = JSON.parse(localStorage.getItem('ki-notes') || '{}'); } catch (e) { notes = {}; }
+  const saveNotes = () => localStorage.setItem('ki-notes', JSON.stringify(notes));
   const saveCart = () => { localStorage.setItem('ki-cart', JSON.stringify(cart)); refreshCart(); };
   const cartLines = () => Object.entries(cart).map(([id, q]) => ({ p: byId.get(+id), q })).filter(l => l.p && l.q > 0);
   function cartTotals() {
@@ -82,7 +85,7 @@
     else if (t && now >= t.min) msg = `<span>Preço de atacado aplicado: ${brl(t.price)} cada.</span>`;
     toast(msg + ' <a href="#" data-open-cart>Ver carrinho</a>');
   }
-  function setQty(id, q) { if (q <= 0) delete cart[id]; else cart[id] = q; saveCart(); }
+  function setQty(id, q) { if (q <= 0) { delete cart[id]; delete notes[id]; saveNotes(); } else cart[id] = q; saveCart(); }
 
   function refreshCart() {
     const t = cartTotals();
@@ -108,21 +111,22 @@
         <div><div class="n">${esc(p.name)}</div><div class="u">${uTxt}</div></div>
         <div class="r"><b>${brl(u * q)}</b>
           <div class="stepper" data-cart-step="${p.id}"><button data-d="-1" aria-label="Menos">−</button><input value="${q}" inputmode="numeric" aria-label="Quantidade"><button data-d="1" aria-label="Mais">+</button></div>
-        </div>${hint}</div>`;
+        </div>${hint}
+        <div class="c-note"><input data-note="${p.id}" value="${esc(notes[p.id] || '')}" placeholder="Alguma observação? Ex.: cor, tamanho, corte" aria-label="Observação para ${esc(p.name)}"></div></div>`;
     }).join('');
     const pickup = (localStorage.getItem('ki-ship') || 'entrega') === 'retirada';
     foot.innerHTML = `
       <div class="ship">
-        <input type="radio" name="ship" id="sh1" value="entrega" ${pickup ? '' : 'checked'}><label for="sh1"><b>Entrega amanhã</b>Taxa pelo CEP</label>
+        <input type="radio" name="ship" id="sh1" value="entrega" ${pickup ? '' : 'checked'}><label for="sh1"><b>Entrega amanhã</b>Taxa a combinar</label>
         <input type="radio" name="ship" id="sh2" value="retirada" ${pickup ? 'checked' : ''}><label for="sh2"><b>Retirar na loja</b>Grátis, sem fila</label>
       </div>
       <div class="sum">
         <div><span>Produtos (${t.items} ${t.items === 1 ? 'item' : 'itens'})</span><span>${brl(t.list)}</span></div>
         ${t.saved > 0.001 ? `<div class="saved" data-prop="3"><span>Desconto de atacado</span><span>− ${brl(t.saved)}</span></div>` : ''}
-        <div><span>Entrega</span><span>${pickup ? 'Grátis' : 'calculada no próximo passo'}</span></div>
-        <div class="tot"><span>Total</span><span>${brl(t.total)}</span></div>
+        <div><span>Entrega</span><span>${pickup ? 'Grátis' : 'combinada no WhatsApp'}</span></div>
+        <div class="tot"><span>Total estimado</span><span>${brl(t.total)}</span></div>
       </div>
-      <button class="btn btn-primary btn-block" id="checkout">Finalizar pedido</button>`;
+      <button class="btn btn-wa btn-block" id="checkout">${IC.wa}Enviar pedido pelo WhatsApp</button>`;
   }
 
   // ---------- componentes ----------
@@ -277,10 +281,10 @@
       ${row('Limpeza', 'Água sanitária, desinfetantes e detergentes')}
 
       <section class="section"><div class="wrap">
-        <div class="sec-head"><div><h2>Como comprar</h2><p>Simples como pedir pelo WhatsApp, só que mais rápido</p></div></div>
+        <div class="sec-head"><div><h2>Como comprar</h2><p>Você monta a lista no site e fecha pelo WhatsApp, como já faz hoje</p></div></div>
         <div class="steps">
           <div class="step"><i>1</i><b>Escolha os produtos</b><p>Busque pelo nome ou navegue pelas categorias. O assistente ajuda a montar a lista.</p></div>
-          <div class="step"><i>2</i><b>Envie o pedido</b><p>Pague com Pix na hora ou escolha cartão e dinheiro na entrega.</p></div>
+          <div class="step"><i>2</i><b>Envie pelo WhatsApp</b><p>O carrinho vira uma mensagem pronta. A equipe confirma valor, entrega e pagamento na conversa.</p></div>
           <div class="step"><i>3</i><b>Receba amanhã</b><p>Entregamos no dia seguinte, ou você retira na loja sem fila.</p></div>
         </div>
       </div></section>
@@ -357,6 +361,22 @@
     } };
   }
 
+  // mesmo produto em outras embalagens (unidade, fardo, caixa) e preço por unidade
+  const packQty = n => {
+    const m = n.match(/(?:fardo|caixa|cx\.?)\s*\(?\s*(?:com\s*)?(\d+)\s*unid/i) || n.match(/\((?:com\s*)?(\d+)\s*unid/i) || n.match(/(\d+)\s*unidades/i);
+    if (m) return +m[1];
+    return /\bunidade\)?$/i.test(n) ? 1 : null;
+  };
+  const packBase = n => norm(n).replace(/\(.*?\)/g, '').replace(/\b(fardo|caixa|unidade|un\.?)\b.*$/, '').replace(/\b\d+\s*unidades\b/, '').replace(/\s+/g, ' ').trim();
+  function packOptions(p) {
+    const b = packBase(p.name);
+    const list = P.filter(x => x.cat === p.cat && packBase(x.name) === b);
+    if (list.length < 2) return [];
+    const withUnit = list.map(x => ({ p: x, q: packQty(x.name) })).map(o => ({ ...o, per: o.q ? o.p.price / o.q : null }));
+    if (withUnit.filter(o => o.per).length < 2) return [];
+    return withUnit.sort((a, b) => (a.q || 0) - (b.q || 0));
+  }
+
   function product(p) {
     const t = p.tiers[0];
     const related = avail(P.filter(x => x.cat === p.cat && x.id !== p.id));
@@ -393,10 +413,20 @@
               </div>
               <div class="line-total" id="line-total"></div>`}
             <div class="perks">
-              <div>${IC.truck}<div><b>Entrega no dia seguinte</b><br><span>Taxa calculada pelo CEP no carrinho</span></div></div>
+              <div>${IC.truck}<div><b>Entrega no dia seguinte</b><br><span>Pedido enviado e confirmado pelo WhatsApp</span></div></div>
               <div>${IC.store}<div><b>Retire na loja sem fila</b><br><span>Av. Bento Gonçalves, 6953 · Partenon</span></div></div>
-              <div>${IC.pix}<div><b>Pix, cartão ou dinheiro</b><br><span>Pix com confirmação na hora</span></div></div>
+              <div>${IC.pix}<div><b>Pix, cartão ou dinheiro</b><br><span>Combinado com a equipe no WhatsApp</span></div></div>
             </div>
+            ${(() => {
+              const opts = packOptions(p);
+              if (!opts.length) return '';
+              const best = Math.min(...opts.filter(o => o.per && !o.p.off).map(o => o.per));
+              return `<div class="packs"><b>Também vendido como</b>${opts.map(o => `
+                <a class="pack${o.p.id === p.id ? ' on' : ''}" href="#/p/${o.p.id}">
+                  <span>${esc(o.p.name)}${o.p.off ? ' <small>(indisponível)</small>' : ''}</span>
+                  <span class="pp"><b>${brl(o.p.price)}</b>${o.per && o.q > 1 ? `<small>${brl(o.per)} a unidade</small>` : ''}${o.per && Math.abs(o.per - best) < 0.0005 && !o.p.off && opts.some(x => x.per > best + 0.0005) ? '<em>melhor preço por unidade</em>' : ''}</span>
+                </a>`).join('')}</div>`;
+            })()}
             ${p.desc ? `<div class="desc"><b style="color:var(--ink)">Detalhes</b><br>${esc(p.desc)}</div>` : ''}
           </div>
         </div>
@@ -431,6 +461,7 @@
 
   // ---------- roteador ----------
   function render() {
+    closeAll();
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
     const [route, ...rest] = h.split('/');
     const arg = rest.join('/');
@@ -505,64 +536,93 @@
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3600);
   }
 
-  // checkout em 3 passos
-  let orderNo = 4433;
+  // ---------- horário de funcionamento (o Drope expõe estes horários em /wp-json/mydelivery-app/v1/horarios) ----------
+  const HOURS = { 0: null, 1: [8, 20], 2: [8, 20], 3: [8, 20], 4: [8, 20], 5: [8, 20], 6: [8, 20] };
+  const DAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  function storeStatus(now = new Date()) {
+    const d = now.getDay(), h = now.getHours() + now.getMinutes() / 60, today = HOURS[d];
+    if (today && h >= today[0] && h < today[1]) return { open: true, text: `Aberto agora · até ${today[1]}h` };
+    if (today && h < today[0]) return { open: false, text: `Fechado agora · abre hoje às ${today[0]}h`, next: `hoje às ${today[0]}h` };
+    for (let i = 1; i <= 7; i++) {
+      const nd = (d + i) % 7, hrs = HOURS[nd];
+      if (hrs) { const when = i === 1 ? `amanhã às ${hrs[0]}h` : `${DAYS[nd]} às ${hrs[0]}h`; return { open: false, text: `Fechado agora · abre ${when}`, next: when }; }
+    }
+    return { open: false, text: 'Fechado agora' };
+  }
+
+  // ---------- pedido enviado pelo WhatsApp: o site monta a mensagem, a equipe fecha a venda na conversa ----------
+  const KI_WA = '5551999906953';
+  function waMessage(f) {
+    const t = cartTotals();
+    const lines = [];
+    cartLines().forEach(({ p, q }) => {
+      const u = unitPrice(p, q);
+      lines.push(`• ${q}${p.unit === 'kg' ? ' kg' : '×'} ${p.name} — ${brl(u)}${p.unit === 'kg' ? '/kg' : ' cada'} = ${brl(u * q)}`);
+      if (notes[p.id]) lines.push(`   Obs.: ${notes[p.id]}`);
+    });
+    const addr = [f.street, f.comp].filter(Boolean).join(', ');
+    const out = ['Olá! Quero fazer este pedido pelo site:', '', ...lines, '',
+      `Total estimado: ${brl(t.total)}` + (t.saved > .001 ? ` (já com ${brl(t.saved)} de desconto de atacado)` : '')];
+    out.push(f.pickup ? 'Vou retirar na loja.' : `Entrega: ${addr || 'endereço a informar'}${f.cep ? ` · CEP ${f.cep}` : ''}`);
+    if (f.pay) out.push(`Pagamento: ${f.pay}${f.pay.startsWith('Dinheiro') && f.change ? ` · troco para ${f.change}` : ''}`);
+    if (f.obs) out.push(`Observação: ${f.obs}`);
+    if (f.name) out.push(`Nome: ${f.name}`);
+    return out.join('\n');
+  }
   function checkout(step = 1) {
-    const t = cartTotals(), box = $('#modal-box');
+    const box = $('#modal-box');
     const pickup = (localStorage.getItem('ki-ship') || 'entrega') === 'retirada';
-    const fee = pickup ? 0 : 8;
-    const total = t.total + fee;
+    const st = storeStatus();
     const x = `<button class="x" data-close aria-label="Fechar">${IC.close}</button>`;
     if (step === 1) {
-      box.innerHTML = `${x}<h3>Finalizar pedido</h3><p class="sub">${t.items} itens · ${pickup ? 'retirada na loja' : 'entrega amanhã'}</p>
-        <div class="field"><span>Nome ou empresa</span><input placeholder="Ex.: Lancheria do Centro" value="Lancheria do Centro"></div>
-        <div class="field-row"><div class="field"><span>WhatsApp</span><input placeholder="(51) 9 9999-9999" inputmode="tel"></div>
-        ${pickup ? '<div class="field"><span>CPF ou CNPJ</span><input placeholder="Opcional"></div>' : '<div class="field"><span>CEP</span><input placeholder="90000-000" inputmode="numeric" value="90650-001"></div>'}</div>
-        ${pickup ? '' : '<div class="field"><span>Endereço e número</span><input value="Av. Ipiranga, 1000"></div>'}
-        <div class="field"><span>Pagamento</span></div>
-        <div class="pay-opts" data-prop="3">
-          <input type="radio" name="pay" id="pg1" value="pix" checked><label for="pg1">Pix<br><small style="font-weight:500;color:var(--muted)">na hora</small></label>
-          <input type="radio" name="pay" id="pg2" value="card"><label for="pg2">Cartão<br><small style="font-weight:500;color:var(--muted)">na entrega</small></label>
-          <input type="radio" name="pay" id="pg3" value="cash"><label for="pg3">Dinheiro<br><small style="font-weight:500;color:var(--muted)">na entrega</small></label>
+      box.innerHTML = `${x}<h3>Enviar pedido pelo WhatsApp</h3>
+        <p class="sub">O site monta a mensagem com a sua lista. A equipe da Ki confirma valores, entrega e pagamento pela conversa.</p>
+        ${st.open ? '' : `<div class="closed-note">A loja está fechada agora. Pode enviar: a equipe responde ${st.next ? 'a partir de ' + st.next : 'no próximo horário de atendimento'}.</div>`}
+        <div class="field"><span>Nome ou empresa</span><input id="f-name" value="Lancheria do Centro" autocomplete="organization"></div>
+        ${pickup ? '' : `
+        <div class="field-row">
+          <div class="field"><span>Rua e número</span><input id="f-street" value="Av. Ipiranga, 1000" autocomplete="street-address"></div>
+          <div class="field"><span>CEP</span><input id="f-cep" inputmode="numeric" value="90650-001" autocomplete="postal-code"></div>
         </div>
-        <div class="sum">
-          <div><span>Produtos</span><span>${brl(t.list)}</span></div>
-          ${t.saved > .001 ? `<div class="saved"><span>Desconto de atacado</span><span>− ${brl(t.saved)}</span></div>` : ''}
-          <div><span>Entrega${pickup ? '' : ' (exemplo pelo CEP)'}</span><span>${pickup ? 'Grátis' : brl(fee)}</span></div>
-          <div class="tot"><span>Total</span><span>${brl(total)}</span></div>
+        <div class="field"><span>Complemento (opcional)</span><input id="f-comp" placeholder="Loja 2, fundos..."></div>`}
+        <div class="field"><span>Como prefere pagar?</span></div>
+        <div class="pay-opts">
+          <input type="radio" name="pay" id="pg1" value="Pix" checked><label for="pg1">Pix</label>
+          <input type="radio" name="pay" id="pg2" value="Cartão na entrega"><label for="pg2">Cartão</label>
+          <input type="radio" name="pay" id="pg3" value="Dinheiro na entrega"><label for="pg3">Dinheiro</label>
         </div>
-        <button class="btn btn-primary btn-block" id="confirm">Confirmar pedido · ${brl(total)}</button>`;
-      $('#confirm').onclick = () => checkout($('#pg1').checked ? 2 : 3);
-    } else if (step === 2) {
-      box.innerHTML = `${x}<div class="pix" data-prop="3"><h3>Pague com Pix</h3><p class="sub">Aponte a câmera do app do banco ou copie o código</p>
-        ${qr()}<code>00020126580014br.gov.bcb.pix0136ki-distribuidora-exemplo-prototipo5204000053039865406${total.toFixed(2)}5802BR</code>
-        <div class="pix-wait"><span class="spin"></span>Aguardando pagamento · confirmação automática</div>
-        <button class="btn btn-outline btn-block" id="copy">Copiar código Pix</button></div>`;
-      $('#copy').onclick = () => toast('Código Pix copiado.');
-      setTimeout(() => { if ($('#modal').classList.contains('open') && $('.pix')) checkout(3); }, 4200);
+        <div class="field" id="change-wrap" hidden><span>Troco para quanto?</span><input id="f-change" placeholder="Ex.: R$ 200,00" inputmode="decimal"></div>
+        <div class="field"><span>Observação para a equipe (opcional)</span><input id="f-obs" placeholder="Ex.: entregar depois das 14h"></div>
+        <div class="field"><span>Mensagem que vai para o WhatsApp da Ki</span></div>
+        <div class="wa-preview" id="wa-preview"></div>
+        <button class="btn btn-wa btn-block" id="send-wa">${IC.wa}Abrir WhatsApp e enviar</button>
+        <p class="fine-print">O pedido só é fechado depois da confirmação da Ki no WhatsApp.</p>`;
+      const val = id => (($('#' + id) || {}).value || '').trim();
+      const read = () => ({ pickup, name: val('f-name'), street: val('f-street'), cep: val('f-cep'), comp: val('f-comp'), obs: val('f-obs'), change: val('f-change'),
+        pay: (box.querySelector('[name=pay]:checked') || {}).value || '' });
+      const draw = () => {
+        const f = read();
+        $('#change-wrap').hidden = !f.pay.startsWith('Dinheiro');
+        $('#wa-preview').textContent = waMessage(f);
+      };
+      box.oninput = draw;
+      box.onchange = draw;
+      draw();
+      $('#send-wa').onclick = () => {
+        // No site publicado: window.open('https://wa.me/' + KI_WA + '?text=' + encodeURIComponent(waMessage(read())), '_blank')
+        checkout(2);
+      };
     } else {
-      const no = orderNo++;
-      box.innerHTML = `${x}<div class="center"><div class="ok-ic">${IC.check}</div><h3>Pedido #${no} confirmado!</h3>
-        <p class="sub">${pickup ? 'Retire amanhã na loja, sem fila.' : 'Entrega amanhã no seu endereço.'}<br>Você vai receber as atualizações pelo WhatsApp.</p>
-        <button class="btn btn-wa btn-block" data-demo="O cliente acompanha o pedido pelo WhatsApp: separado, saiu para entrega, entregue." style="margin-bottom:8px">${IC.wa}Acompanhar pelo WhatsApp</button>
+      box.oninput = box.onchange = null;
+      box.innerHTML = `${x}<div class="center"><div class="ok-ic wa-ok">${IC.wa}</div><h3>Pedido enviado para o WhatsApp</h3>
+        <p class="sub">No site publicado, o WhatsApp abre com a mensagem pronta para o número da Ki, (51) 99990-6953. ${st.open ? 'A equipe responde' : 'A equipe responde ' + (st.next ? 'a partir de ' + st.next : 'no próximo horário') + ','} confirmando o valor final, a entrega e o pagamento.</p>
+        <a class="btn btn-blue btn-block" href="whatsapp.html" data-prop="3" style="margin-bottom:8px">Ver como a IA responde no WhatsApp</a>
         <button class="btn btn-outline btn-block" id="done">Voltar para a loja</button></div>`;
-      $('#done').onclick = () => { cart = {}; saveCart(); closeAll(); location.hash = '#/'; };
+      $('#done').onclick = () => { cart = {}; notes = {}; saveNotes(); saveCart(); closeAll(); location.hash = '#/'; };
     }
     $('#drawer').classList.remove('open');
     $('#overlay').classList.add('open');
     $('#modal').classList.add('open');
-  }
-  function qr() {
-    // QR ilustrativo (não é um Pix válido)
-    let s = 1234567, cells = '';
-    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const n = 25, z = 8;
-    const finder = (x, y) => `<rect x="${x * z}" y="${y * z}" width="${7 * z}" height="${7 * z}" fill="#14213d"/><rect x="${(x + 1) * z}" y="${(y + 1) * z}" width="${5 * z}" height="${5 * z}" fill="#fff"/><rect x="${(x + 2) * z}" y="${(y + 2) * z}" width="${3 * z}" height="${3 * z}" fill="#14213d"/>`;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const inF = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
-      if (!inF && rnd() > .52) cells += `<rect x="${x * z}" y="${y * z}" width="${z}" height="${z}"/>`;
-    }
-    return `<svg class="qr" viewBox="0 0 ${n * z} ${n * z}" fill="#14213d" role="img" aria-label="QR code Pix ilustrativo"><rect width="100%" height="100%" fill="#fff"/>${cells}${finder(0, 0)}${finder(n - 7, 0)}${finder(0, n - 7)}</svg>`;
   }
 
   // ---------- eventos globais ----------
@@ -583,6 +643,12 @@
       const demo = el.closest('[data-demo]');
       if (demo) { e.preventDefault(); toast(`<span>${esc(demo.dataset.demo)}</span>`); return; }
     });
+    document.addEventListener('input', e => {
+      const n = e.target.closest('[data-note]');
+      if (n) { const v = n.value.trim(); if (v) notes[n.dataset.note] = v; else delete notes[n.dataset.note]; saveNotes(); }
+    });
+    const paintStatus = () => { const st = storeStatus(), el = $('#open-status'); el.textContent = st.text; el.classList.toggle('is-open', st.open); };
+    paintStatus(); setInterval(paintStatus, 60000);
     document.addEventListener('change', e => {
       if (e.target.name === 'ship') { localStorage.setItem('ki-ship', e.target.value); renderDrawer(); }
       const cs = e.target.closest('[data-cart-step]');

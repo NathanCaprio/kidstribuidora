@@ -9,7 +9,7 @@ Dê dois cliques em `index.html`. Também funciona por qualquer servidor estáti
 | Página | O que mostra |
 | --- | --- |
 | `index.html` | Apresentação: site atual e novo lado a lado no celular, e um card por proposta |
-| `loja.html` | A loja nova: home, categorias (`#/c/Embalagens`), produto (`#/p/347`), busca, carrinho e checkout com Pix |
+| `loja.html` | A loja nova: home, categorias (`#/c/Embalagens`), produto (`#/p/347`), busca, carrinho e envio do pedido pelo WhatsApp |
 | `loja.html?chat=1` | A loja já com o assistente aberto (proposta 2) |
 | `whatsapp.html` | Conversa simulada da IA no WhatsApp montando um pedido (proposta 3) |
 
@@ -24,5 +24,6 @@ Na loja, o botão no canto inferior esquerdo liga e desliga as etiquetas que mos
 ## O que é simulação
 
 - O assistente (`assets/js/assistente.js`) responde com regras sobre o catálogo, não com IA de verdade. No site real ele usa um modelo de IA com as mesmas fontes de dados.
-- O QR code e o código Pix são ilustrativos. A taxa de entrega (R$ 8,00), o número do pedido, o cliente "Carla" e o endereço são exemplos.
+- O site não finaliza compras: o carrinho monta uma mensagem e o pedido é fechado pelo WhatsApp da Ki, como o cliente pediu. No protótipo, o botão de envio não abre o WhatsApp real.
+- Na conversa simulada do WhatsApp, a taxa de entrega (R$ 8,00), o número do pedido, a cliente "Carla" e o endereço são exemplos.
 - Os botões de WhatsApp, Minha conta e as páginas institucionais mostram um aviso do que fariam no site publicado. Nenhum deles manda mensagem para o número real da Ki.
