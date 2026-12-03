@@ -336,7 +336,7 @@
     const html = `
       <div class="wrap">
         <div class="page-head"><div class="crumbs">${crumbs}</div><h1>${title}</h1><p>${sub || ''}</p></div>
-        <div class="toolbar">
+        <div class="toolbar" data-prop="3">
           <div class="chips">${chipList.length ? ['Todos', ...chipList].map(k => `<button class="chip${k === listState.chip ? ' on' : ''}" data-chip="${esc(k)}">${esc(k)}</button>`).join('') : `<span id="count" style="color:var(--muted)"></span>`}</div>
           <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
             ${chipList.length ? '<span id="count" style="color:var(--muted);font-size:14px"></span>' : ''}
@@ -477,7 +477,7 @@
       const v = q.value.trim();
       if (v.length < 2) return close();
       const res = search(v, { limit: 6 });
-      box.innerHTML = (res.length ? res.map(p => `<a href="#/p/${p.id}"><img src="${p.img}" alt="" onerror="${IMG_FALLBACK}"><span class="s-name">${esc(p.name)}${p.off ? ' <small style="color:var(--muted)">(indisponível)</small>' : ''}</span><span class="s-price">${brl(p.price)}</span></a>`).join('') : `<a class="s-all" href="#" data-ask="${esc(v)}">Não achou? Pergunte ao assistente</a>`)
+      box.innerHTML = '<span class="ptag">Busca com sugestões: proposta 3</span>' + (res.length ? res.map(p => `<a href="#/p/${p.id}"><img src="${p.img}" alt="" onerror="${IMG_FALLBACK}"><span class="s-name">${esc(p.name)}${p.off ? ' <small style="color:var(--muted)">(indisponível)</small>' : ''}</span><span class="s-price">${brl(p.price)}</span></a>`).join('') : `<a class="s-all" href="#" data-ask="${esc(v)}">Não achou? Pergunte ao assistente</a>`)
         + (res.length ? `<a class="s-all" href="#/busca/${encodeURIComponent(v)}">Ver todos os resultados para “${esc(v)}”</a>` : '');
       box.classList.add('open');
     });

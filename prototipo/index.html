@@ -55,6 +55,7 @@
     .prop h3 { font-size: 21px; margin: 8px 0 8px; }
     .prop > p { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
     .prop ul { margin: 0 0 20px; padding-left: 18px; font-size: 14px; display: grid; gap: 6px; }
+    .prop .fine { font-size: 12.5px; color: var(--muted); background: #f4f6fb; border-radius: 10px; padding: 10px 12px; margin: -6px 0 18px; }
     .prop .go { margin-top: auto; display: grid; gap: 8px; }
     .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; font-weight: 700; font-size: 14.5px; }
     .btn-blue { background: var(--blue); color: #fff; }
@@ -105,17 +106,17 @@
           <p>Protótipo navegável</p>
           <div class="device"><iframe src="loja.html?tags=0" title="Protótipo do novo site da Ki Distribuidora"></iframe></div>
           <ul class="bullets">
-            <li><i>✓</i>Identidade azul da fachada, mais confiança</li>
-            <li><i>✓</i>Busca instantânea e categorias com filtros</li>
-            <li><i>✓</i>Preço de atacado aplicado sozinho no carrinho</li>
-            <li><i>✓</i>Assistente que responde e monta o pedido 24h</li>
+            <li><i>✓</i>Identidade azul da fachada, mais confiança (propostas 1, 2 e 3)</li>
+            <li><i>✓</i>Assistente que tira dúvidas 24h (propostas 2 e 3)</li>
+            <li><i>✓</i>Página por produto, busca com sugestões e filtros (proposta 3)</li>
+            <li><i>✓</i>Preço de atacado aplicado sozinho no carrinho (proposta 3)</li>
           </ul>
         </div>
       </div>
     </section>
 
     <section>
-      <div class="sec-title"><div><h2>Veja cada proposta funcionando</h2><p>Na loja, as etiquetas laranjas mostram de qual proposta é cada recurso. O botão no canto inferior esquerdo liga e desliga as etiquetas.</p></div></div>
+      <div class="sec-title"><div><h2>Veja cada proposta funcionando</h2><p>As três continuam no WordPress atual, no mesmo domínio e na mesma hospedagem. Na loja, as etiquetas laranjas mostram de qual proposta é cada recurso, e o botão no canto inferior esquerdo liga e desliga as etiquetas.</p></div></div>
       <div class="props">
         <article class="prop">
           <span class="num">Proposta 1</span>
@@ -127,9 +128,9 @@
             <li>Indisponíveis ocultos da vitrine</li>
             <li>Páginas de quem somos, entrega e trocas</li>
           </ul>
+          <p class="fine">A lista de produtos e o carrinho continuam os do sistema de pedidos atual, com visual novo. Os recursos sem etiqueta na loja são desta proposta.</p>
           <div class="go">
             <a class="btn btn-blue" href="loja.html">Abrir a loja</a>
-            <a class="btn btn-outline" href="loja.html#/c/Embalagens">Ver uma categoria</a>
           </div>
         </article>
         <article class="prop">
@@ -139,9 +140,10 @@
           <ul>
             <li>Sugere produtos pelo tipo de negócio</li>
             <li>Responde entrega, pagamento e horário</li>
-            <li>Adiciona itens ao carrinho pela conversa</li>
+            <li>Indica produtos com foto e preço</li>
             <li>Passa para um atendente quando precisa</li>
           </ul>
+          <p class="fine">Adicionar itens ao carrinho pela conversa depende do sistema de pedidos e entra na proposta 3.</p>
           <div class="go">
             <a class="btn btn-blue" href="loja.html?chat=1">Conversar com o assistente</a>
           </div>
@@ -157,6 +159,7 @@
             <li>Pix com confirmação automática</li>
             <li>IA no WhatsApp que monta o pedido</li>
           </ul>
+          <p class="fine">O sistema de pedidos passa a ser o WooCommerce, a loja oficial do WordPress, no lugar do plugin atual.</p>
           <div class="go">
             <a class="btn btn-orange" href="whatsapp.html">Ver a IA no WhatsApp</a>
             <a class="btn btn-outline" href="loja.html#/p/347">Ver página de produto com atacado</a>

@@ -44,7 +44,7 @@
     return new Promise(res => setTimeout(() => { t.remove(); const m = addMsg(html); setSugs(s); busy = false; res(m); }, wait));
   }
   function prodList(list, { tier = true } = {}) {
-    return `<div class="chat-prods">${list.map(p => {
+    return `<div class="chat-prods"><span class="ptag">Adicionar pelo chat: proposta 3</span>${list.map(p => {
       const t = p.tiers[0];
       return `<div class="chat-prod"><img src="${p.img}" alt="" onerror="${K.IMG_FALLBACK}">
         <div><div class="n">${K.esc(p.name)}</div><div class="p">${p.off ? '<span style="color:var(--muted)">Indisponível</span>' : K.brl(p.price) + (p.unit === 'kg' ? ' /kg' : '')}${tier && t && !p.off ? `<em>${t.min}+ un: ${K.brl(t.price)} cada</em>` : ''}</div></div>
