@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prévia do novo site — Ki Distribuidora</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/mascote.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --blue: #1a56c4; --blue-50: #eef4ff; --navy: #0c2554; --orange: #f26a2e; --green: #138a4b; --ink: #14213d; --muted: #5b6785; --line: #e3e8f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Inter", system-ui, sans-serif; color: var(--ink); background: #f4f6fb; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3 { font-family: Poppins, sans-serif; margin: 0; line-height: 1.15; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    header { background: var(--navy); color: #fff; position: relative; overflow: hidden; }
+    header::before { content: ""; position: absolute; inset: 0; background: url(assets/img/fachada.jpg) center 35% / cover; opacity: .22; }
+    header .wrap { position: relative; padding: 46px 24px 54px; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+    .brand img { width: 54px; height: 54px; border-radius: 50%; background: #fff; padding: 3px; }
+    .brand b { font-family: Poppins; font-weight: 800; font-size: 20px; display: block; }
+    .brand small { color: #b9c8ea; }
+    header h1 { font-size: clamp(30px, 4vw, 46px); font-weight: 800; max-width: 760px; }
+    header p { color: #d4e0fb; font-size: 18px; max-width: 680px; margin: 14px 0 0; }
+
+    section { padding: 48px 0 0; }
+    .sec-title { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .sec-title h2 { font-size: 26px; }
+    .sec-title p { margin: 6px 0 0; color: var(--muted); }
+
+    /* antes e depois */
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; background: #fff; border-radius: 24px; padding: 30px; box-shadow: 0 4px 24px rgba(12,37,84,.07); }
+    .col h3 { font-size: 17px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .col h3 span { font: 700 11px/1 Inter; padding: 5px 8px; border-radius: 6px; letter-spacing: .3px; }
+    .col.before h3 span { background: #eef0f5; color: var(--muted); }
+    .col.after h3 span { background: var(--orange); color: #fff; }
+    .col > p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .device { width: 375px; height: 720px; margin: 0 auto; border-radius: 40px; background: #111; padding: 10px; box-shadow: 0 20px 50px rgba(12,37,84,.25); position: relative; }
+    .device iframe { width: 100%; height: 100%; border: 0; border-radius: 31px; background: #fff; }
+    .bullets { list-style: none; padding: 0; margin: 18px auto 0; max-width: 375px; display: grid; gap: 8px; font-size: 14px; }
+    .bullets li { display: flex; gap: 10px; }
+    .bullets i { font-style: normal; font-weight: 800; flex-shrink: 0; width: 20px; text-align: center; }
+    .before .bullets i { color: #c0392b; }
+    .after .bullets i { color: var(--green); }
+
+    /* propostas */
+    .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .prop { background: #fff; border-radius: 20px; padding: 26px; box-shadow: 0 4px 24px rgba(12,37,84,.07); display: flex; flex-direction: column; border-top: 5px solid var(--blue); }
+    .prop.p3 { border-top-color: var(--orange); }
+    .prop .num { font: 700 12px/1 Inter; color: var(--blue); letter-spacing: .5px; text-transform: uppercase; }
+    .prop.p3 .num { color: var(--orange); }
+    .prop h3 { font-size: 21px; margin: 8px 0 8px; }
+    .prop > p { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+    .prop ul { margin: 0 0 20px; padding-left: 18px; font-size: 14px; display: grid; gap: 6px; }
+    .prop .go { margin-top: auto; display: grid; gap: 8px; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; font-weight: 700; font-size: 14.5px; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-outline { border: 1.5px solid var(--line); }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .best { align-self: flex-start; background: #fff1e9; color: var(--orange); font: 700 11px/1 Inter; padding: 5px 8px; border-radius: 6px; margin-bottom: 8px; }
+
+    .tips { background: var(--blue-50); border-radius: 18px; padding: 22px 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; font-size: 14px; }
+    .tips b { display: block; margin-bottom: 4px; color: var(--navy); }
+    .tips span { color: var(--muted); }
+    footer { color: var(--muted); font-size: 12.5px; padding: 40px 0 50px; text-align: center; }
+
+    @media (max-width: 960px) {
+      .compare { grid-template-columns: 1fr; padding: 20px; }
+      .props { grid-template-columns: 1fr; }
+      .tips { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) { .device { width: 100%; height: 640px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand"><img src="assets/img/mascote.png" alt=""><div><b>KI DISTRIBUIDORA</b><small>Prévia do novo site</small></div></div>
+      <h1>Como o site da Ki pode vender mais, a partir de hoje</h1>
+      <p>Uma prévia navegável, feita com os produtos e preços reais do catálogo atual. Clique, busque, monte um pedido e converse com o assistente.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <div class="sec-title"><div><h2>Antes e depois, no celular</h2><p>Role as duas telas. A maioria dos clientes compra pelo telefone.</p></div></div>
+      <div class="compare">
+        <div class="col before">
+          <h3><span>HOJE</span>Site atual</h3>
+          <p>kidistribuidora.com.br, ao vivo</p>
+          <div class="device"><iframe src="https://kidistribuidora.com.br/" title="Site atual da Ki Distribuidora" loading="lazy"></iframe></div>
+          <ul class="bullets">
+            <li><i>✕</i>Todos os 413 produtos em uma única página longa</li>
+            <li><i>✕</i>Sem página própria por produto: o Google não encontra os itens</li>
+            <li><i>✕</i>Desconto por quantidade escrito no texto, sem aplicar no carrinho</li>
+            <li><i>✕</i>Ninguém para tirar dúvidas fora do horário</li>
+          </ul>
+        </div>
+        <div class="col after">
+          <h3><span>PROPOSTA</span>Novo site</h3>
+          <p>Protótipo navegável</p>
+          <div class="device"><iframe src="loja.html?tags=0" title="Protótipo do novo site da Ki Distribuidora"></iframe></div>
+          <ul class="bullets">
+            <li><i>✓</i>Identidade azul da fachada, mais confiança</li>
+            <li><i>✓</i>Busca instantânea e categorias com filtros</li>
+            <li><i>✓</i>Preço de atacado aplicado sozinho no carrinho</li>
+            <li><i>✓</i>Assistente que responde e monta o pedido 24h</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title"><div><h2>Veja cada proposta funcionando</h2><p>Na loja, as etiquetas laranjas mostram de qual proposta é cada recurso. O botão no canto inferior esquerdo liga e desliga as etiquetas.</p></div></div>
+      <div class="props">
+        <article class="prop">
+          <span class="num">Proposta 1</span>
+          <h3>Novo layout</h3>
+          <p>Site novo, rápido e organizado, mantendo o jeito de receber pedidos de hoje.</p>
+          <ul>
+            <li>Visual com a identidade da fachada</li>
+            <li>Menu de categorias e busca</li>
+            <li>Indisponíveis ocultos da vitrine</li>
+            <li>Páginas de quem somos, entrega e trocas</li>
+          </ul>
+          <div class="go">
+            <a class="btn btn-blue" href="loja.html">Abrir a loja</a>
+            <a class="btn btn-outline" href="loja.html#/c/Embalagens">Ver uma categoria</a>
+          </div>
+        </article>
+        <article class="prop">
+          <span class="num">Proposta 2</span>
+          <h3>Layout + assistente com IA</h3>
+          <p>Um assistente no site que conhece o catálogo e responde na hora, 24 horas por dia.</p>
+          <ul>
+            <li>Sugere produtos pelo tipo de negócio</li>
+            <li>Responde entrega, pagamento e horário</li>
+            <li>Adiciona itens ao carrinho pela conversa</li>
+            <li>Passa para um atendente quando precisa</li>
+          </ul>
+          <div class="go">
+            <a class="btn btn-blue" href="loja.html?chat=1">Conversar com o assistente</a>
+          </div>
+        </article>
+        <article class="prop p3">
+          <span class="best">RECOMENDADA</span>
+          <span class="num">Proposta 3</span>
+          <h3>Loja atacado + IA no WhatsApp</h3>
+          <p>Loja completa para atacado e uma IA no WhatsApp que fecha pedidos sozinha.</p>
+          <ul>
+            <li>Página por produto, aparecendo no Google</li>
+            <li>Preço por quantidade automático</li>
+            <li>Pix com confirmação automática</li>
+            <li>IA no WhatsApp que monta o pedido</li>
+          </ul>
+          <div class="go">
+            <a class="btn btn-orange" href="whatsapp.html">Ver a IA no WhatsApp</a>
+            <a class="btn btn-outline" href="loja.html#/p/347">Ver página de produto com atacado</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="tips">
+        <div><b>Experimente no assistente</b><span>“Vou abrir uma pizzaria”, “quero 6 milho predilecta”, “tem bacon em cubos?”, “qual o horário?”</span></div>
+        <div><b>Experimente no carrinho</b><span>Adicione 6 unidades de um produto com preço de atacado e veja o desconto entrar sozinho.</span></div>
+        <div><b>Experimente no celular</b><span>Abra este link no telefone: o site foi desenhado primeiro para a tela pequena.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Protótipo de apresentação. Produtos, fotos e preços copiados de kidistribuidora.com.br em 03/12/2026. O assistente e o WhatsApp são simulações; taxa de entrega, endereço do cliente e número do pedido são exemplos.</footer>
+</body>
+</html>

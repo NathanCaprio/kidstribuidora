@@ -1,0 +1,28 @@
+# Protótipo do novo site da Ki Distribuidora
+
+Prévia navegável para apresentar as propostas de melhoria ao cliente. HTML, CSS e JavaScript puros, sem build.
+
+## Como abrir
+
+Dê dois cliques em `index.html`. Também funciona por qualquer servidor estático (por exemplo `npx serve prototipo`), o que permite abrir no celular pela rede local.
+
+| Página | O que mostra |
+| --- | --- |
+| `index.html` | Apresentação: site atual e novo lado a lado no celular, e um card por proposta |
+| `loja.html` | A loja nova: home, categorias (`#/c/Embalagens`), produto (`#/p/347`), busca, carrinho e checkout com Pix |
+| `loja.html?chat=1` | A loja já com o assistente aberto (proposta 2) |
+| `whatsapp.html` | Conversa simulada da IA no WhatsApp montando um pedido (proposta 3) |
+
+Na loja, o botão no canto inferior esquerdo liga e desliga as etiquetas que mostram de qual proposta é cada recurso. `?tags=0` abre com elas desligadas.
+
+## Dados
+
+- `assets/js/catalogo.js`: os 413 produtos copiados de kidistribuidora.com.br em 03/12/2026, com nomes revisados (erros de digitação corrigidos) e as regras "a partir de X unidades" convertidas em preço por quantidade.
+- `assets/img/produtos/`: fotos dos produtos, com o nome igual ao ID do produto no site atual.
+- `assets/img/fachada.jpg` e `mascote.png`: banner e ícone do site atual.
+
+## O que é simulação
+
+- O assistente (`assets/js/assistente.js`) responde com regras sobre o catálogo, não com IA de verdade. No site real ele usa um modelo de IA com as mesmas fontes de dados.
+- O QR code e o código Pix são ilustrativos. A taxa de entrega (R$ 8,00), o número do pedido, o cliente "Carla" e o endereço são exemplos.
+- Os botões de WhatsApp, Minha conta e as páginas institucionais mostram um aviso do que fariam no site publicado. Nenhum deles manda mensagem para o número real da Ki.

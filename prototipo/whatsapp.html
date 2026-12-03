@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IA no WhatsApp — Ki Distribuidora (protótipo)</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/mascote.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --blue: #1a56c4; --navy: #0c2554; --orange: #f26a2e; --green: #138a4b; --ink: #14213d; --muted: #5b6785; --wa-head: #075e54; --wa-bg: #efe7de; --wa-me: #d9fdd3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Inter", system-ui, sans-serif; color: var(--ink); background: radial-gradient(1200px 600px at 80% -10%, #dfe9ff 0%, transparent 60%), #f4f6fb; min-height: 100vh; }
+    a { color: inherit; }
+    .top { display: flex; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; padding: 18px 24px; }
+    .top a { text-decoration: none; font-weight: 600; font-size: 14px; color: var(--blue); }
+    .brand { display: flex; gap: 10px; align-items: center; font-family: Poppins, sans-serif; font-weight: 800; color: var(--navy) !important; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(12,37,84,.12); }
+    .stage { max-width: 1180px; margin: 0 auto; padding: 10px 24px 60px; display: grid; grid-template-columns: 1fr 400px; gap: 56px; align-items: center; }
+    .tag { display: inline-block; background: var(--orange); color: #fff; font-weight: 700; font-size: 12px; padding: 5px 10px; border-radius: 6px; letter-spacing: .3px; }
+    h1 { font-family: Poppins, sans-serif; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; margin: 14px 0 14px; color: var(--navy); }
+    .lead { font-size: 18px; color: var(--muted); margin: 0 0 26px; max-width: 540px; }
+    .feats { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 12px; }
+    .feats li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; transition: opacity .3s; }
+    .feats li b { display: block; }
+    .feats li span { color: var(--muted); font-size: 14px; }
+    .feats .ck { width: 26px; height: 26px; border-radius: 50%; background: #e8f6ee; color: var(--green); display: grid; place-items: center; flex-shrink: 0; font-weight: 800; font-size: 14px; }
+    .feats li.dim { opacity: .45; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 12px; font-weight: 700; font-size: 15px; border: 0; cursor: pointer; text-decoration: none; font-family: inherit; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1.5px solid #dfe5f0; }
+    .note { margin-top: 22px; font-size: 12.5px; color: var(--muted); }
+
+    /* celular */
+    .phone { width: 380px; height: 760px; border-radius: 48px; background: #111; padding: 12px; box-shadow: 0 30px 80px rgba(12,37,84,.35), inset 0 0 0 2px #333; position: relative; margin: 0 auto; }
+    .phone::before { content: ""; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 110px; height: 28px; background: #111; border-radius: 16px; z-index: 3; }
+    .screen { width: 100%; height: 100%; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; background: var(--wa-bg); }
+    .status { height: 44px; background: var(--wa-head); color: #fff; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 28px 4px; }
+    .wa-head { background: var(--wa-head); color: #fff; display: flex; align-items: center; gap: 10px; padding: 8px 12px 10px; }
+    .wa-head .back { font-size: 22px; opacity: .9; }
+    .wa-head img { width: 38px; height: 38px; border-radius: 50%; background: #fff; }
+    .wa-head b { display: block; font-size: 15px; }
+    .wa-head small { font-size: 12px; opacity: .85; }
+    .wa-head .verified { display: inline-grid; place-items: center; width: 15px; height: 15px; background: #25d366; border-radius: 50%; font-size: 9px; margin-left: 4px; vertical-align: 1px; }
+    .log { flex: 1; overflow-y: auto; padding: 12px 10px 14px; display: flex; flex-direction: column; gap: 6px; scroll-behavior: smooth;
+      background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 18px 18px; }
+    .day { align-self: center; background: #fff; color: #54656f; font-size: 11.5px; padding: 4px 10px; border-radius: 8px; margin: 6px 0; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+    .b { max-width: 82%; padding: 7px 9px 18px; border-radius: 10px; font-size: 13.5px; line-height: 1.4; position: relative; box-shadow: 0 1px 1px rgba(0,0,0,.08); animation: pop .22s ease; white-space: pre-line; }
+    .b.ki { background: #fff; align-self: flex-start; border-top-left-radius: 2px; }
+    .b.me { background: var(--wa-me); align-self: flex-end; border-top-right-radius: 2px; }
+    .b time { position: absolute; right: 8px; bottom: 3px; font-size: 10.5px; color: #667781; }
+    .b.me time::after { content: " ✓✓"; color: #53bdeb; }
+    .b .ai { display: block; font-size: 10.5px; font-weight: 700; color: var(--blue); margin-bottom: 2px; }
+    .b .tot { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed #d5dbe5; font-weight: 700; }
+    .b .save { color: var(--green); font-weight: 700; }
+    .pixcard { margin-top: 6px; background: #f3f6fb; border-radius: 8px; padding: 8px; font-size: 11.5px; color: #54656f; word-break: break-all; white-space: normal; }
+    .pixcard b { color: var(--ink); display: block; font-size: 12.5px; margin-bottom: 2px; }
+    .typing { align-self: flex-start; background: #fff; border-radius: 10px; padding: 10px 12px; display: flex; gap: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+    .typing i { width: 6px; height: 6px; border-radius: 50%; background: #9aa6b2; animation: blink 1.2s infinite; }
+    .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+    .sys { align-self: center; background: #fff7d6; color: #6b5a12; font-size: 11.5px; padding: 5px 10px; border-radius: 8px; text-align: center; max-width: 90%; animation: pop .22s ease; }
+    .wa-input { display: flex; gap: 8px; padding: 8px 10px 14px; align-items: center; }
+    .wa-input div { flex: 1; background: #fff; border-radius: 22px; height: 42px; display: flex; align-items: center; padding: 0 14px; color: #8696a0; font-size: 14px; }
+    .wa-input span { width: 42px; height: 42px; border-radius: 50%; background: #00a884; display: grid; place-items: center; color: #fff; font-size: 18px; }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes blink { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+
+    @media (max-width: 900px) {
+      .stage { grid-template-columns: 1fr; gap: 30px; }
+      .phone { width: min(380px, 100%); height: 700px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a class="brand" href="index.html"><img src="assets/img/mascote.png" alt="">Ki Distribuidora</a>
+    <a href="index.html">← Voltar para a apresentação</a>
+  </div>
+
+  <main class="stage">
+    <section>
+      <span class="tag">PROPOSTA 3</span>
+      <h1>Uma IA no WhatsApp que atende e monta o pedido sozinha</h1>
+      <p class="lead">O cliente escreve do jeito que já está acostumado. A IA consulta preço e estoque na loja, aplica o preço de atacado, envia o Pix e avisa quando o pedido sai.</p>
+      <ul class="feats" id="feats">
+        <li data-f="1"><span class="ck">✓</span><div><b>Entende o pedido escrito do jeito do cliente</b><span>“2 fardos de caixa de pizza 35” vira o produto certo, com preço</span></div></li>
+        <li data-f="2"><span class="ck">✓</span><div><b>Aplica o preço de atacado sozinha</b><span>Levou 6 milhos? O desconto entra na hora</span></div></li>
+        <li data-f="3"><span class="ck">✓</span><div><b>Lembra o histórico do cliente</b><span>Sugere o que ele costuma levar e o endereço de sempre</span></div></li>
+        <li data-f="4"><span class="ck">✓</span><div><b>Gera o Pix e confirma o pagamento</b><span>Sem ninguém da equipe conferir comprovante</span></div></li>
+        <li data-f="5"><span class="ck">✓</span><div><b>Avisa quando o pedido sai para entrega</b><span>E passa para um atendente quando o cliente pedir</span></div></li>
+      </ul>
+      <div class="actions">
+        <button class="btn btn-blue" id="replay">↻ Ver a conversa de novo</button>
+        <a class="btn btn-outline" href="loja.html">Abrir a loja</a>
+      </div>
+      <p class="note">Simulação para apresentação. Produtos e preços do catálogo atual da Ki; taxa de entrega e número do pedido são exemplos.</p>
+    </section>
+
+    <div class="phone" aria-label="Simulação de conversa no WhatsApp">
+      <div class="screen">
+        <div class="status"><span>9:41</span><span>●●● 5G ▮</span></div>
+        <div class="wa-head">
+          <span class="back">‹</span>
+          <img src="assets/img/mascote.png" alt="">
+          <div><b>Ki Distribuidora <span class="verified">✓</span></b><small>conta comercial</small></div>
+        </div>
+        <div class="log" id="log"></div>
+        <div class="wa-input"><div>Mensagem</div><span>🎤</span></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/catalogo.js"></script>
+  <script>
+  (function () {
+    const P = new Map(window.CATALOGO.map(p => [p.id, p]));
+    const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const unit = (p, q) => p.tiers.reduce((u, t) => (q >= t.min ? t.price : u), p.price);
+    const pizza = P.get(536), milho = P.get(347), queijo = P.get(516);
+    const l1 = 2 * unit(pizza, 2), l2 = 6 * unit(milho, 6), l3 = 3 * queijo.price, fee = 8;
+    const saved = 6 * (milho.price - unit(milho, 6));
+    const sub = l1 + l2, total = l1 + l2 + l3 + fee;
+
+    const script = [
+      { day: 'HOJE' },
+      { me: 'Bom dia! Preciso de 2 fardos de caixa de pizza 35 branca e 6 milho predilecta', t: '09:12', f: 1 },
+      { ki: `Bom dia, Carla! 😊 Já separei:\n\n• 2× ${pizza.name} — ${brl(unit(pizza, 2))} cada = ${brl(l1)}\n• 6× ${milho.name} — <span class="save">${brl(unit(milho, 6))} cada (preço de atacado 🎉)</span> = ${brl(l2)}<span class="tot">Subtotal: ${brl(sub)}</span>`, t: '09:12', f: 2 },
+      { ki: `Na última compra você também levou <b>${queijo.name}</b>. Quer incluir?`, t: '09:12', f: 3 },
+      { me: 'Isso, 3 kg de queijo', t: '09:13' },
+      { ki: `Feito! 3 kg de ${queijo.name} = ${brl(l3)}\n\nEntrega amanhã na Av. Ipiranga, 1000, como sempre?\nTaxa de entrega: ${brl(fee)}<span class="tot">Total: ${brl(total)}</span>Você economizou <span class="save">${brl(saved)}</span> com preço de atacado.`, t: '09:13' },
+      { me: 'Sim, pago no pix', t: '09:14' },
+      { ki: `Perfeito! Aqui está o Pix copia e cola 👇<div class="pixcard"><b>Pix · ${brl(total)}</b>00020126580014br.gov.bcb.pix0136ki-distribuidora-exemplo5204000053039865406${total.toFixed(2)}5802BR</div>\nAssim que o pagamento cair, eu confirmo por aqui.`, t: '09:14', f: 4 },
+      { sys: 'Pagamento recebido automaticamente' },
+      { ki: '✅ Pagamento confirmado! Pedido <b>#4433</b> recebido.\nEntrega amanhã. Te aviso quando sair. 🚚', t: '09:16' },
+      { day: 'AMANHÃ' },
+      { ki: '🚚 Bom dia, Carla! Seu pedido <b>#4433</b> saiu para entrega.', t: '08:40', f: 5 },
+      { me: 'Obrigada! 👏', t: '08:41' }
+    ];
+
+    const log = document.getElementById('log');
+    const feats = [...document.querySelectorAll('#feats li')];
+    let run = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+
+    async function play() {
+      const id = ++run;
+      log.innerHTML = '';
+      feats.forEach(li => li.classList.add('dim'));
+      for (const m of script) {
+        if (id !== run) return;
+        if (m.day) { add('day', m.day); await sleep(500); continue; }
+        if (m.sys) { await sleep(900); add('sys', m.sys); await sleep(700); continue; }
+        if (m.me) { await sleep(1100); add('b me', `${m.me}<time>${m.t}</time>`); }
+        if (m.ki) {
+          await sleep(600);
+          const t = add('typing', '<i></i><i></i><i></i>');
+          await sleep(Math.min(2200, 900 + m.ki.length * 6));
+          if (id !== run) return;
+          t.remove();
+          add('b ki', `<span class="ai">Assistente Ki · IA</span>${m.ki}<time>${m.t}</time>`);
+        }
+        if (m.f) feats.find(li => +li.dataset.f === m.f).classList.remove('dim');
+        await sleep(400);
+      }
+      feats.forEach(li => li.classList.remove('dim'));
+    }
+    document.getElementById('replay').onclick = play;
+    play();
+  })();
+  </script>
+</body>
+</html>

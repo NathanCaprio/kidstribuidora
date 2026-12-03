@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ki Distribuidora — Atacado de embalagens, alimentos e limpeza em Porto Alegre</title>
+  <meta name="description" content="Atacado em Porto Alegre: embalagens, congelados, refrigerados, conservas, limpeza e utensílios para o seu negócio. Entrega no dia seguinte, sem pedido mínimo.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/mascote.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/loja.css">
+</head>
+<body class="show-tags">
+
+  <div class="topstrip">
+    <div class="wrap">
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Entrega <b>no dia seguinte</b></li>
+        <li><b>Sem pedido mínimo</b></li>
+        <li>Pix, cartão e dinheiro</li>
+      </ul>
+      <span class="phone">Seg a sáb, 8h às 20h · <b>(51) 3307-3825</b></span>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="wrap">
+      <a href="#/" class="brand" aria-label="Ki Distribuidora — início">
+        <img src="assets/img/mascote.png" alt="">
+        <span><strong>KI DISTRIBUIDORA</strong><small>Atacado em Porto Alegre</small></span>
+      </a>
+      <form class="search" id="search" role="search" autocomplete="off">
+        <label class="sr" for="q">Buscar produtos</label>
+        <input id="q" type="search" placeholder="Buscar entre 413 produtos: caixa de pizza, bacon, detergente...">
+        <button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <div class="suggest" id="suggest"></div>
+      </form>
+      <div class="h-actions">
+        <a href="#" class="h-btn account" data-prop="3" data-demo="Na proposta 3 o cliente faz login com CNPJ ou CPF, vê os preços dele e repete o último pedido.">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span class="lbl"><small>Olá, entre</small><b>Minha conta</b></span>
+        </a>
+        <a href="#" class="h-btn wa-h" data-demo="No site publicado, este botão abre o WhatsApp da Ki: (51) 99990-6953.">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3z"/></svg>
+          <span class="lbl"><small>Dúvidas?</small><b>WhatsApp</b></span>
+        </a>
+        <button class="h-btn cart-btn" id="open-cart" aria-label="Abrir carrinho">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>
+          <span class="cart-count" id="cart-count">0</span>
+          <span class="lbl"><small>Carrinho</small><b id="cart-total-h">R$ 0,00</b></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="catnav" aria-label="Categorias"><ul id="catnav"></ul></nav>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div>
+        <a href="#/" class="brand"><img src="assets/img/mascote.png" alt=""><span><strong style="color:#fff">KI DISTRIBUIDORA</strong><small>Atacado em Porto Alegre</small></span></a>
+        <p style="margin:14px 0 0">Embalagens, alimentos, limpeza e utensílios para restaurantes, lancherias, pizzarias e comércios.</p>
+        <div class="pay"><span>Pix</span><span>Cartão</span><span>Dinheiro</span></div>
+      </div>
+      <div>
+        <h4>Atendimento</h4>
+        <ul>
+          <li>(51) 3307-3825</li>
+          <li>WhatsApp (51) 99990-6953</li>
+          <li>Av. Bento Gonçalves, 6953<br>Partenon, Porto Alegre - RS</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Horário</h4>
+        <div class="hours"><span>Seg a sáb</span><span>8h às 20h</span><span>Domingo</span><span>Fechado</span></div>
+      </div>
+      <div>
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="#/" data-demo="Página nova: Quem somos.">Quem somos</a></li>
+          <li><a href="#/" data-demo="Página nova: passo a passo de como comprar.">Como comprar</a></li>
+          <li><a href="#/" data-demo="Página nova: bairros atendidos e prazos.">Área de entrega</a></li>
+          <li><a href="#/" data-demo="Página nova: política de trocas.">Política de trocas</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal"><div class="wrap"><span>© 2026 Ki Distribuidora · Porto Alegre - RS</span><span>Protótipo de apresentação · preços e produtos copiados do site atual em 03/12/2026</span></div></div>
+  </footer>
+
+  <!-- Carrinho -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Carrinho">
+    <div class="drawer-head"><h3>Seu pedido</h3><button class="x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="drawer-body" id="cart-body"></div>
+    <div class="drawer-foot" id="cart-foot"></div>
+  </aside>
+
+  <!-- Checkout -->
+  <div class="modal" id="modal"><div class="modal-box" id="modal-box"></div></div>
+
+  <!-- Assistente com IA (proposta 2) -->
+  <div class="chat-fab" id="chat-fab" data-prop="2">
+    <div class="bubble" id="chat-bubble">Oi! Posso te ajudar a montar o pedido? 👋</div>
+    <button class="fab" id="chat-open" aria-label="Abrir assistente"><img src="assets/img/mascote.png" alt=""></button>
+  </div>
+  <section class="chat" id="chat" aria-label="Assistente virtual">
+    <div class="chat-head">
+      <img src="assets/img/mascote.png" alt="">
+      <div><b>Assistente Ki</b><small><i></i>Online agora · responde na hora</small></div>
+      <button class="x" id="chat-close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chat-sugs" id="chat-sugs"></div>
+    <form class="chat-form" id="chat-form">
+      <label class="sr" for="chat-in">Mensagem</label>
+      <input id="chat-in" placeholder="Pergunte sobre produtos, preços, entrega..." autocomplete="off">
+      <button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button>
+    </form>
+    <div class="chat-foot">Assistente com inteligência artificial · <a href="#" data-demo="Passa a conversa para um atendente da Ki no WhatsApp, com o histórico.">falar com uma pessoa</a></div>
+  </section>
+
+  <button class="tag-toggle" id="tag-toggle" title="Mostra ou esconde quais recursos pertencem a cada proposta"><i></i>Etiquetas das propostas</button>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="assets/js/catalogo.js"></script>
+  <script src="assets/js/loja.js"></script>
+  <script src="assets/js/assistente.js"></script>
+</body>
+</html>
