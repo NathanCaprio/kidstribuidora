@@ -81,8 +81,9 @@
     if (silent) return;
     const t = p.tiers[0], now = cart[id];
     let msg = `<span>Adicionado: <b>${esc(p.name)}</b></span>`;
-    if (t && now < t.min) msg = `<span>Adicionado! Leve mais ${t.min - now} e pague ${brl(t.price)} cada.</span>`;
-    else if (t && now >= t.min) msg = `<span>Preço de atacado aplicado: ${brl(t.price)} cada.</span>`;
+    const p3 = '<span class="ptag">Proposta 3</span> ';
+    if (t && now < t.min) msg = `<span>${p3}Adicionado! Leve mais ${t.min - now} e pague ${brl(t.price)} cada.</span>`;
+    else if (t && now >= t.min) msg = `<span>${p3}Preço de atacado aplicado: ${brl(t.price)} cada.</span>`;
     toast(msg + ' <a href="#" data-open-cart>Ver carrinho</a>');
   }
   function setQty(id, q) { if (q <= 0) { delete cart[id]; delete notes[id]; saveNotes(); } else cart[id] = q; saveCart(); }
@@ -225,7 +226,7 @@
     const heroPicks = [347, 1057, 387].map(id => byId.get(id)).filter(Boolean);
     const row = (cat, sub) => {
       const c = CATS.find(x => x.name === cat);
-      return `<section class="section"><div class="wrap">
+      return `<section class="section"><div class="wrap" data-prop="3">
         <div class="sec-head"><div><h2>${cat}</h2><p>${sub}</p></div><a href="#/c/${c.slug}">Ver todos (${c.count}) →</a></div>
         ${rail(avail(P.filter(p => p.cat === cat)).slice(0, 10))}
       </div></section>`;
@@ -255,7 +256,7 @@
         <li><span class="ic">${IC.pix}</span><div><b>Pix, cartão e dinheiro</b><span>Pague como preferir</span></div></li>
       </ul></div>
 
-      <section class="section"><div class="wrap">
+      <section class="section"><div class="wrap" data-prop="3">
         <div class="sec-head"><div><h2>Compre por categoria</h2><p>${P.length} produtos em ${CATS.length} categorias</p></div></div>
         <div class="cats">
           ${CATS.map(c => `<a class="cat-tile" href="#/c/${c.slug}"><div class="ph"><img src="${c.img}" alt="" loading="lazy" onerror="${IMG_FALLBACK}"></div><b>${c.name}</b><span>${c.count} produtos</span></a>`).join('')}
@@ -338,9 +339,9 @@
       $('#count').textContent = `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}${!listState.showOff && offCount ? ` · ${offCount} indisponíveis ocultos` : ''}`;
     };
     const html = `
-      <div class="wrap">
+      <div class="wrap list-wrap" data-prop="3">
         <div class="page-head"><div class="crumbs">${crumbs}</div><h1>${title}</h1><p>${sub || ''}</p></div>
-        <div class="toolbar" data-prop="3">
+        <div class="toolbar">
           <div class="chips">${chipList.length ? ['Todos', ...chipList].map(k => `<button class="chip${k === listState.chip ? ' on' : ''}" data-chip="${esc(k)}">${esc(k)}</button>`).join('') : `<span id="count" style="color:var(--muted)"></span>`}</div>
           <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
             ${chipList.length ? '<span id="count" style="color:var(--muted);font-size:14px"></span>' : ''}
@@ -430,7 +431,7 @@
             ${p.desc ? `<div class="desc"><b style="color:var(--ink)">Detalhes</b><br>${esc(p.desc)}</div>` : ''}
           </div>
         </div>
-        ${rel.length ? `<section class="section"><div class="sec-head"><div><h2>Quem compra este, leva também</h2></div><a href="#/c/${cat.slug}">Ver ${p.cat} →</a></div>${rail(rel)}</section>` : ''}
+        ${rel.length ? `<section class="section" data-prop="3"><div class="sec-head"><div><h2>Veja também</h2></div><a href="#/c/${cat.slug}">Ver ${p.cat} →</a></div>${rail(rel)}</section>` : ''}
       </div>`;
     const after = () => {
       if (p.off) {
@@ -578,6 +579,7 @@
       box.innerHTML = `${x}<h3>Enviar pedido pelo WhatsApp</h3>
         <p class="sub">O site monta a mensagem com a sua lista. A equipe da Ki confirma valores, entrega e pagamento pela conversa.</p>
         ${st.open ? '' : `<div class="closed-note">A loja está fechada agora. Pode enviar: a equipe responde ${st.next ? 'a partir de ' + st.next : 'no próximo horário de atendimento'}.</div>`}
+        <p class="remembered">✓ Preenchido com os dados do seu último pedido neste aparelho</p>
         <div class="field"><span>Nome ou empresa</span><input id="f-name" value="Lancheria do Centro" autocomplete="organization"></div>
         ${pickup ? '' : `
         <div class="field-row">
@@ -593,7 +595,7 @@
         </div>
         <div class="field" id="change-wrap" hidden><span>Troco para quanto?</span><input id="f-change" placeholder="Ex.: R$ 200,00" inputmode="decimal"></div>
         <div class="field"><span>Observação para a equipe (opcional)</span><input id="f-obs" placeholder="Ex.: entregar depois das 14h"></div>
-        <div class="field"><span>Mensagem que vai para o WhatsApp da Ki</span></div>
+        <div class="field"><span>Mensagem que vai para o WhatsApp da Ki <span class="ptag">Prévia: proposta 3</span></span></div>
         <div class="wa-preview" id="wa-preview"></div>
         <button class="btn btn-wa btn-block" id="send-wa">${IC.wa}Abrir WhatsApp e enviar</button>
         <p class="fine-print">O pedido só é fechado depois da confirmação da Ki no WhatsApp.</p>`;
