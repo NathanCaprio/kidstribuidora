@@ -345,7 +345,7 @@
       </ul></div>
 
       <section class="section"><div class="wrap">
-        <!-- Em todas as propostas. Nas propostas 1 e 2 cada quadro leva à seção da categoria no cardápio do Drope (âncora #fdm-Categoria, a mesma dos atalhos atuais); páginas próprias por categoria são da proposta 3 -->
+        <!-- Em todas as propostas. Nas propostas 1 e 2 cada quadro abre o cardápio do Drope mostrando só aquela categoria (ver listPage); páginas próprias por categoria, para o Google, são da proposta 3 -->
         <div class="sec-head"><div><h2>Compre por categoria</h2><p>${P.length} produtos em ${CATS.length} categorias</p></div></div>
         <div class="cats">
           ${CATS.map(c => `<a class="cat-tile" href="#/c/${c.slug}"><div class="ph"><img src="${c.img}" alt="" loading="lazy" onerror="${IMG_FALLBACK}"></div><b>${c.name}</b><span>${c.count} produtos</span></a>`).join('')}
@@ -411,7 +411,9 @@
     const k = (w[1] && /^(de|da|do|para)$/i.test(w[1]) ? w.slice(0, 3) : w.slice(0, 1)).join(' ');
     return k.charAt(0).toUpperCase() + k.slice(1).toLowerCase();
   }
-  function listPage({ crumbs, title, sub, items, chips = true }) {
+  // prop: de qual proposta é a listagem ('' = todas). Categoria vale para todas: nas propostas 1 e 2 é o cardápio do Drope
+  // mostrando só o bloco da categoria (.myd-product-list.myd-Categoria); página própria por categoria, para o Google, é da proposta 3
+  function listPage({ crumbs, title, sub, items, chips = true, prop = '3' }) {
     const keys = {};
     items.forEach(p => { const k = chipKey(p.name); keys[k] = (keys[k] || 0) + 1; });
     const chipList = chips ? Object.entries(keys).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 9).map(([k]) => k) : [];
@@ -428,7 +430,7 @@
       $('#count').textContent = `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}${!listState.showOff && offCount ? ` · ${offCount} indisponíveis ocultos` : ''}`;
     };
     const html = `
-      <div class="wrap list-wrap" data-prop="3">
+      <div class="wrap list-wrap"${prop ? ` data-prop="${prop}"` : ''}>
         <div class="page-head"><div class="crumbs">${crumbs}</div><h1>${title}</h1><p>${sub || ''}</p></div>
         <div class="toolbar">
           <div class="chips">${chipList.length ? ['Todos', ...chipList].map(k => `<button class="chip${k === listState.chip ? ' on' : ''}" data-chip="${esc(k)}">${esc(k)}</button>`).join('') : `<span id="count" style="color:var(--muted)"></span>`}</div>
@@ -564,7 +566,7 @@
     if (route === 'c' && CATS.some(c => c.name === arg)) {
       if (listState.cat !== arg) listState = { chip: 'Todos', sort: 'rel', showOff: false, cat: arg };
       const items = P.filter(p => p.cat === arg);
-      view = listPage({ crumbs: `<a href="#/">Início</a> › ${arg}`, title: arg, sub: '', items });
+      view = listPage({ crumbs: `<a href="#/">Início</a> › ${arg}`, title: arg, sub: '', items, prop: '' });
       active = arg;
       document.title = `${arg} no atacado | Ki Distribuidora`;
     } else if (route === 'atacado') {
