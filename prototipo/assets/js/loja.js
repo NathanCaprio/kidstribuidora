@@ -15,6 +15,9 @@
   const unitPrice = (p, q) => p.tiers.reduce((u, t) => (q >= t.min ? t.price : u), p.price);
   const IMG_FALLBACK = "this.onerror=null;this.src='assets/img/mascote.png'";
 
+  // A vitrine de atacado vale para todas as propostas (as regras "a partir de X unidades" já estão na descrição dos produtos no Drope).
+  // Só o desconto aplicado sozinho no carrinho é da proposta 3; nas propostas 1 e 2 a equipe aplica ao confirmar no WhatsApp.
+  const P3_AUTO = '<span class="ptag">Desconto automático no carrinho: proposta 3</span>';
   const IC = {
     cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>',
     truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
@@ -330,9 +333,9 @@
             <a class="btn btn-ghost" href="#" data-ask="Vou abrir uma lancheria, o que preciso?">Monte seu pedido com o assistente</a>
           </div>
         </div>
-        <div class="hero-card" data-prop="3">
+        <div class="hero-card">
           <h3>Compre mais, pague menos</h3>
-          <p>O desconto entra sozinho no carrinho.</p>
+          <p>Levando a quantidade indicada, você paga o preço de atacado. ${P3_AUTO}</p>
           ${heroPicks.map(p => `<a class="mini" href="#/p/${p.id}"><img src="${p.img}" alt="" onerror="${IMG_FALLBACK}"><div>${esc(p.name)}<b>${p.tiers[0].min}+ un: ${brl(p.tiers[0].price)}</b></div><s>${brl(p.price)}</s></a>`).join('')}
         </div>
       </div></section>
@@ -349,7 +352,7 @@
         <div class="sec-head"><div><h2>Compre por categoria</h2><p>${P.length} produtos em ${CATS.length} categorias</p></div></div>
         <div class="cats">
           ${CATS.map(c => `<a class="cat-tile" href="#/c/${c.slug}"><div class="ph"><img src="${c.img}" alt="" loading="lazy" onerror="${IMG_FALLBACK}"></div><b>${c.name}</b><span>${c.count} produtos</span></a>`).join('')}
-          <a class="cat-tile" href="#/atacado" data-prop="3" style="background:var(--green-50)"><div class="ph" style="background:#fff;color:var(--green)"><span style="width:44px;height:44px;display:block">${IC.tag}</span></div><b>Preço de atacado</b><span>${tiered.length} ofertas</span></a>
+          <a class="cat-tile" href="#/atacado" style="background:var(--green-50)"><div class="ph" style="background:#fff;color:var(--green)"><span style="width:44px;height:44px;display:block">${IC.tag}</span></div><b>Preço de atacado</b><span>${tiered.length} ofertas</span></a>
         </div>
       </div></section>
 
@@ -359,8 +362,8 @@
       </div></section>
 
       <section class="section"><div class="wrap">
-        <div class="promo-band" data-prop="3">
-          <div><h2>Compre mais, <br>pague menos</h2><p>Atingiu a quantidade, o preço de atacado entra sozinho no carrinho.</p><a class="btn btn-ghost" style="margin-top:16px" href="#/atacado">Ver todas (${tiered.length})</a></div>
+        <div class="promo-band">
+          <div><h2>Compre mais, <br>pague menos</h2><p>Levando a quantidade indicada, você paga o preço de atacado. ${P3_AUTO}</p><a class="btn btn-ghost" style="margin-top:16px" href="#/atacado">Ver todas (${tiered.length})</a></div>
           ${rail(tiered.slice(0, 12))}
         </div>
       </div></section>
@@ -571,7 +574,7 @@
       document.title = `${arg} no atacado | Ki Distribuidora`;
     } else if (route === 'atacado') {
       if (listState.cat !== '#atacado') listState = { chip: 'Todos', sort: 'rel', showOff: false, cat: '#atacado' };
-      view = listPage({ crumbs: '<a href="#/">Início</a> › Preço de atacado', title: 'Compre mais, pague menos', sub: 'Atingiu a quantidade, o preço de atacado entra sozinho no carrinho.', items: P.filter(p => p.tiers.length), chips: false });
+      view = listPage({ crumbs: '<a href="#/">Início</a> › Preço de atacado', title: 'Compre mais, pague menos', sub: `Levando a quantidade indicada, você paga o preço de atacado. ${P3_AUTO}`, items: P.filter(p => p.tiers.length), chips: false, prop: '' });
       active = '#atacado';
       document.title = 'Preço de atacado | Ki Distribuidora';
     } else if (route === 'busca' && arg) {

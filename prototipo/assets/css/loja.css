@@ -448,6 +448,8 @@ body.show-tags [data-prop]::before { content: "Proposta " attr(data-prop); posit
 body.show-tags .ptag { display: inline-block; }
 .suggest .ptag { margin: 8px 14px 4px; }
 .drawer-head .ptag { margin-left: 8px; }
+.promo-band .ptag { background: #fff; color: var(--orange); }
+.hero-card .ptag, .promo-band .ptag, .page-head .ptag { margin-top: 6px; }
 .chat-prods .ptag { justify-self: start; }
 .tag-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 50; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; padding: 9px 13px; border-radius: 999px; box-shadow: var(--shadow-lg); display: flex; gap: 8px; align-items: center; opacity: .88; }
 .tag-toggle:hover { opacity: 1; }
