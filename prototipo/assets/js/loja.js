@@ -344,11 +344,12 @@
         <li><span class="ic">${IC.pix}</span><div><b>Pix, cartão e dinheiro</b><span>Pague como preferir</span></div></li>
       </ul></div>
 
-      <section class="section"><div class="wrap" data-prop="3">
+      <section class="section"><div class="wrap">
+        <!-- Em todas as propostas. Nas propostas 1 e 2 cada quadro leva à seção da categoria no cardápio do Drope (âncora #fdm-Categoria, a mesma dos atalhos atuais); páginas próprias por categoria são da proposta 3 -->
         <div class="sec-head"><div><h2>Compre por categoria</h2><p>${P.length} produtos em ${CATS.length} categorias</p></div></div>
         <div class="cats">
           ${CATS.map(c => `<a class="cat-tile" href="#/c/${c.slug}"><div class="ph"><img src="${c.img}" alt="" loading="lazy" onerror="${IMG_FALLBACK}"></div><b>${c.name}</b><span>${c.count} produtos</span></a>`).join('')}
-          <a class="cat-tile" href="#/atacado" style="background:var(--green-50)"><div class="ph" style="background:#fff;color:var(--green)"><span style="width:44px;height:44px;display:block">${IC.tag}</span></div><b>Preço de atacado</b><span>${tiered.length} ofertas</span></a>
+          <a class="cat-tile" href="#/atacado" data-prop="3" style="background:var(--green-50)"><div class="ph" style="background:#fff;color:var(--green)"><span style="width:44px;height:44px;display:block">${IC.tag}</span></div><b>Preço de atacado</b><span>${tiered.length} ofertas</span></a>
         </div>
       </div></section>
 
