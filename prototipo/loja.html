@@ -38,7 +38,7 @@
         <div class="suggest" id="suggest"></div>
       </form>
       <div class="h-actions">
-        <a href="#" class="h-btn account" data-prop="3" data-demo="Minha conta (proposta 3): login do cliente com o histórico de pedidos, repetir o último pedido e preço do cliente. Nas propostas 1 e 2 não há login: o site lembra nome, telefone e endereço neste aparelho e já preenche o próximo pedido.">
+        <a href="#" class="h-btn account" data-prop="3" data-demo="Minha conta (proposta 3): login do próprio site, sem senha. O cliente digita o telefone e recebe um código pelo WhatsApp. A conta guarda os dados de entrega e os pedidos enviados pelo site, repete um pedido anterior e mostra o preço combinado com o cliente. Nas propostas 1 e 2 não há login: o site lembra nome, telefone e endereço neste aparelho e já preenche o próximo pedido.">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
           <span class="lbl"><small>Olá, entre</small><b>Minha conta</b></span>
         </a>
@@ -94,13 +94,11 @@
   <!-- Carrinho -->
   <div class="overlay" id="overlay"></div>
   <aside class="drawer" id="drawer" aria-label="Carrinho">
-    <div class="drawer-head"><h3>Seu pedido<span class="ptag">Carrinho novo: proposta 3</span></h3><button class="x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="drawer-head" id="drawer-head"><h3>Seu pedido</h3><button class="x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="drawer-body" id="cart-body"></div>
     <div class="drawer-foot" id="cart-foot"></div>
   </aside>
 
-  <!-- Checkout -->
-  <div class="modal" id="modal"><div class="modal-box" id="modal-box"></div></div>
 
   <!-- Assistente com IA (proposta 2) -->
   <div class="chat-fab" id="chat-fab" data-prop="2">

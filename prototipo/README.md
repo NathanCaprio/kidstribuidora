@@ -2,7 +2,7 @@
 
 Prévia navegável para apresentar as propostas de melhoria ao cliente. HTML, CSS e JavaScript puros, sem build.
 
-As três propostas mantêm o WordPress atual e o plugin Drope Delivery como sistema de pedidos. Não há migração para WooCommerce: os recursos da proposta 3 (página por produto, preço por quantidade, carrinho novo, IA no WhatsApp) são desenvolvidos sobre o Drope.
+As três propostas mantêm o WordPress atual e o plugin Drope Delivery como sistema de pedidos. Não há migração para WooCommerce: os recursos da proposta 3 (página por produto, preço por quantidade, IA no WhatsApp) são desenvolvidos sobre o Drope.
 
 ## Como abrir
 
@@ -26,6 +26,6 @@ Na loja, o botão no canto inferior esquerdo liga e desliga as etiquetas que mos
 ## O que é simulação
 
 - O assistente (`assets/js/assistente.js`) responde com regras sobre o catálogo, não com IA de verdade. No site real ele usa um modelo de IA com as mesmas fontes de dados.
-- O site não finaliza compras: o carrinho monta uma mensagem e o pedido é fechado pelo WhatsApp da Ki, como o cliente pediu. No protótipo, o botão de envio não abre o WhatsApp real.
+- O fechamento segue as etapas do Drope no site atual: Sacola, Dados, Pagamento (na entrega ou na retirada) e pedido concluído. No site publicado, o Drope registra o pedido no painel e abre o WhatsApp da Ki com ele. No protótipo, o número do pedido é de exemplo e nada é registrado nem enviado.
 - Na conversa simulada do WhatsApp, a taxa de entrega (R$ 8,00), o número do pedido, a cliente "Carla" e o endereço são exemplos.
 - Os botões de WhatsApp, Minha conta e as páginas institucionais mostram um aviso do que fariam no site publicado. Nenhum deles manda mensagem para o número real da Ki.

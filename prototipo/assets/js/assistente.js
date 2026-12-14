@@ -96,7 +96,7 @@
       const t = K.cartTotals();
       if (!t.items) return reply('<p>Seu carrinho ainda está vazio. Quer uma sugestão para o seu tipo de negócio?</p>', { sugs: START_SUGS.slice(0, 2) });
       setTimeout(K.openCart, 900);
-      return reply(`<p>Você tem <b>${t.items} itens</b> no carrinho, total de <b>${K.brl(t.total)}</b>${t.saved > .001 ? `, já com <b>${K.brl(t.saved)}</b> de desconto de atacado` : ''}. Abri o carrinho: é só tocar em <b>Enviar pedido pelo WhatsApp</b> que a equipe confirma com você.</p>`);
+      return reply(`<p>Você tem <b>${t.items} itens</b> no carrinho, total de <b>${K.brl(t.total)}</b>${t.saved > .001 ? `, já com <b>${K.brl(t.saved)}</b> de desconto de atacado` : ''}. Abri o carrinho: é só tocar em <b>Próximo</b>, conferir seus dados e o pagamento e finalizar. O pedido vai para a equipe pelo WhatsApp.</p>`);
     }
 
     const kit = KITS.find(k => k.re.test(q));
