@@ -317,7 +317,8 @@
     const heroPicks = [347, 1057, 387].map(id => byId.get(id)).filter(Boolean);
     const row = (cat, sub) => {
       const c = CATS.find(x => x.name === cat);
-      return `<section class="section"><div class="wrap" data-prop="3">
+      // Vitrine por categoria: em todas as propostas, como "Mais pedidos" e a faixa de atacado
+      return `<section class="section"><div class="wrap">
         <div class="sec-head"><div><h2>${cat}</h2><p>${sub}</p></div><a href="#/c/${c.slug}">Ver todos (${c.count}) →</a></div>
         ${rail(avail(P.filter(p => p.cat === cat)).slice(0, 10))}
       </div></section>`;
