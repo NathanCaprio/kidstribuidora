@@ -191,11 +191,16 @@
       const u = unitPrice(p, q), tr = p.tiers[0];
       const uTxt = u < p.price ? `<s>${brl(p.price)}</s><em>${brl(u)}</em> cada` : `${brl(u)} ${p.unit === 'kg' ? 'o kg' : 'cada'}`;
       const hint = tr && q < tr.min ? `<div class="c-hint" data-prop="3">Leve mais ${tr.min - q} e pague ${brl(tr.price)} cada</div>` : '';
-      // como na sacola do Drope: "quantidade x produto", valor e lixeira; quantidade e observação são escolhidas antes de adicionar
+      // produto, valor, − / + para mudar a quantidade na própria sacola e lixeira; a observação é escrita antes de adicionar
       return `<div class="c-line">
         <img src="${p.img}" alt="" onerror="${IMG_FALLBACK}">
-        <div><div class="n"><b>${q}${p.unit === 'kg' ? ' kg' : ''} x</b> ${esc(p.name)}</div><div class="u">${uTxt}</div>${notes[p.id] ? `<div class="c-obs">Obs.: ${esc(notes[p.id])}</div>` : ''}</div>
-        <div class="r"><b>${brl(u * q)}</b><button class="c-del" data-del="${p.id}" aria-label="Remover ${esc(p.name)}">${IC.trash}</button></div>${hint}</div>`;
+        <div><div class="n">${esc(p.name)}</div><div class="u">${uTxt}</div>${notes[p.id] ? `<div class="c-obs">Obs.: ${esc(notes[p.id])}</div>` : ''}</div>
+        <div class="r"><b>${brl(u * q)}</b>
+          <div class="c-ctrl">
+            <div class="stepper" data-cart-step="${p.id}"><button data-d="-1" aria-label="Menos ${esc(p.name)}" ${q <= 1 ? 'disabled' : ''}>−</button><input value="${q}" inputmode="numeric" aria-label="Quantidade de ${esc(p.name)}"><button data-d="1" aria-label="Mais ${esc(p.name)}">+</button></div>
+            <button class="c-del" data-del="${p.id}" aria-label="Remover ${esc(p.name)}">${IC.trash}</button>
+          </div>
+        </div>${hint}</div>`;
     }).join('');
     foot.innerHTML = `${sumHtml(t, false)}<button class="btn btn-blue btn-block" data-goto="dados">Próximo</button>`;
   }
@@ -684,6 +689,9 @@
       const el = e.target;
       const step = el.closest('[data-step] [data-d]');
       if (step) { const inp = step.parentElement.querySelector('input'); inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) + +step.dataset.d); return; }
+      // − / + na sacola: o − para em 1 (para tirar o item, a lixeira)
+      const cstep = el.closest('[data-cart-step] [data-d]');
+      if (cstep) { const id = +cstep.closest('[data-cart-step]').dataset.cartStep; setQty(id, Math.max(1, (cart[id] || 0) + +cstep.dataset.d)); return; }
       const del = el.closest('[data-del]');
       if (del) { setQty(+del.dataset.del, 0); toast('<span>Removido do carrinho</span>'); return; }
       const add = el.closest('[data-add]');
@@ -708,6 +716,9 @@
     paintStatus(); setInterval(paintStatus, 60000);
     document.addEventListener('change', e => {
       if (e.target.name === 'tipo' || e.target.name === 'pay') { form[e.target.name] = e.target.value; saveForm(); renderDrawer(); }
+      // quantidade digitada na sacola; 0 tira o item
+      const cs = e.target.closest('[data-cart-step]');
+      if (cs) { const id = +cs.dataset.cartStep, v = parseInt(e.target.value, 10); setQty(id, isNaN(v) ? cart[id] : Math.max(0, v)); }
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
     $('#open-cart').onclick = openCart;

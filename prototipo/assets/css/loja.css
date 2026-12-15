@@ -295,7 +295,9 @@ h1, h2, h3 { font-family: var(--font-head); margin: 0; line-height: 1.15; }
 .c-line .u em { color: var(--green); font-style: normal; font-weight: 700; }
 .c-line .r { text-align: right; }
 .c-line .r b { display: block; margin-bottom: 6px; }
+.c-ctrl { display: flex; align-items: center; gap: 4px; }
 .c-line .stepper { height: 32px; }
+.c-line .stepper button:disabled { color: var(--muted); opacity: .45; cursor: default; background: none; }
 .c-line .stepper button { width: 28px; font-size: 16px; }
 .c-line .stepper input { width: 30px; font-size: 13px; }
 .c-hint { font-size: 12px; color: #9a4a10; background: #fff6ec; border-radius: 8px; padding: 5px 8px; margin-top: 6px; grid-column: 2 / 4; }
