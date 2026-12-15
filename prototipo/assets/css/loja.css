@@ -452,7 +452,6 @@ body.show-tags .ptag { display: inline-block; }
 .drawer-head .ptag { margin-left: 8px; }
 .promo-band .ptag { background: #fff; color: var(--orange); }
 .hero-card .ptag, .promo-band .ptag, .page-head .ptag { margin-top: 6px; }
-.chat-prods .ptag { justify-self: start; }
 .tag-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 50; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; padding: 9px 13px; border-radius: 999px; box-shadow: var(--shadow-lg); display: flex; gap: 8px; align-items: center; opacity: .88; }
 .tag-toggle:hover { opacity: 1; }
 .tag-toggle i { width: 26px; height: 15px; border-radius: 8px; background: #59647e; position: relative; transition: background .2s; }
