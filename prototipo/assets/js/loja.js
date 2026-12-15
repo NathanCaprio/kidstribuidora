@@ -12,12 +12,10 @@
   const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const unitPrice = (p, q) => p.tiers.reduce((u, t) => (q >= t.min ? t.price : u), p.price);
   const IMG_FALLBACK = "this.onerror=null;this.src='assets/img/mascote.png'";
 
   // A vitrine de atacado vale para todas as propostas (as regras "a partir de X unidades" já estão na descrição dos produtos no Drope).
   // Só o desconto aplicado sozinho no carrinho é da proposta 3; nas propostas 1 e 2 a equipe aplica ao confirmar no WhatsApp.
-  const P3_AUTO = '<span class="ptag">Desconto automático no carrinho: proposta 3</span>';
   const IC = {
     cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>',
     truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
@@ -75,19 +73,17 @@
   const cartLines = () => Object.entries(cart).map(([id, q]) => ({ p: byId.get(+id), q })).filter(l => l.p && l.q > 0);
   function cartTotals() {
     let list = 0, total = 0, items = 0;
-    for (const { p, q } of cartLines()) { list += p.price * q; total += unitPrice(p, q) * q; items += q; }
-    return { list, total, saved: list - total, items, lines: cartLines().length };
+    // O carrinho cobra o preço normal: o preço de atacado é aplicado pela equipe ao confirmar o pedido no WhatsApp
+    for (const { p, q } of cartLines()) { list += p.price * q; items += q; }
+    total = list;
+    return { list, total, items, lines: cartLines().length };
   }
   function addToCart(id, q = 1, silent = false) {
     const p = byId.get(+id); if (!p || p.off) return;
     cart[id] = (cart[id] || 0) + q;
     saveCart();
     if (silent) return;
-    const t = p.tiers[0], now = cart[id];
-    let msg = `<span>Adicionado: <b>${esc(p.name)}</b></span>`;
-    const p3 = '<span class="ptag">Proposta 3</span> ';
-    if (t && now < t.min) msg = `<span>${p3}Adicionado! Leve mais ${t.min - now} e pague ${brl(t.price)} cada.</span>`;
-    else if (t && now >= t.min) msg = `<span>${p3}Preço de atacado aplicado: ${brl(t.price)} cada.</span>`;
+    const msg = `<span>Adicionado: <b>${esc(p.name)}</b></span>`;
     toast(msg + ' <a href="#" data-open-cart>Ver carrinho</a>');
   }
   function setQty(id, q) { if (q <= 0) { delete cart[id]; delete notes[id]; saveNotes(); } else cart[id] = q; saveCart(); }
@@ -120,7 +116,6 @@
     const pickup = isPickup();
     return `<div class="sum">
         <div><span>Produtos (${t.items} ${t.items === 1 ? 'item' : 'itens'})</span><span>${brl(t.list)}</span></div>
-        ${t.saved > 0.001 ? `<div class="saved" data-prop="3"><span>Desconto de atacado</span><span>− ${brl(t.saved)}</span></div>` : ''}
         ${ship ? `<div><span>${pickup ? 'Retirada na loja' : 'Entrega'}</span><span>${pickup ? 'Grátis' : 'combinada no WhatsApp'}</span></div>` : ''}
         <div class="tot"><span>Total${ship && !pickup ? ' estimado' : ''}</span><span>${brl(t.total)}</span></div>
       </div>`;
@@ -188,10 +183,10 @@
       return;
     }
     body.innerHTML = lines.map(({ p, q }) => {
-      const u = unitPrice(p, q), tr = p.tiers[0];
-      // preço de atacado calculado sozinho na sacola: proposta 3 (nas propostas 1 e 2 a equipe aplica ao confirmar no WhatsApp)
-      const uTxt = u < p.price ? `<s>${brl(p.price)}</s><em>${brl(u)}</em> cada <span class="ptag">Proposta 3</span>` : `${brl(u)} ${p.unit === 'kg' ? 'o kg' : 'cada'}`;
-      const hint = tr && q < tr.min ? `<div class="c-hint" data-prop="3">Leve mais ${tr.min - q} e pague ${brl(tr.price)} cada</div>` : '';
+      const u = p.price, tr = p.tiers[0];
+      const uTxt = `${brl(u)} ${p.unit === 'kg' ? 'o kg' : 'cada'}`;
+      // a sacola cobra o preço normal; quando a quantidade dá direito ao atacado, avisa que a equipe aplica na confirmação
+      const hint = tr && q >= tr.min ? `<div class="c-hint">Preço de atacado: ${brl(tr.price)} cada, aplicado pela equipe ao confirmar o pedido</div>` : '';
       // produto, valor, − / + para mudar a quantidade na própria sacola e lixeira; a observação é escrita antes de adicionar
       return `<div class="c-line">
         <img src="${p.img}" alt="" onerror="${IMG_FALLBACK}">
@@ -342,7 +337,7 @@
         </div>
         <div class="hero-card">
           <h3>Compre mais, pague menos</h3>
-          <p>Levando a quantidade indicada, você paga o preço de atacado. ${P3_AUTO}</p>
+          <p>Levando a quantidade indicada, você paga o preço de atacado.</p>
           ${heroPicks.map(p => `<a class="mini" href="#/p/${p.id}" data-pop="${p.id}"><img src="${p.img}" alt="" onerror="${IMG_FALLBACK}"><div>${esc(p.name)}<b>${p.tiers[0].min}+ un: ${brl(p.tiers[0].price)}</b></div><s>${brl(p.price)}</s></a>`).join('')}
         </div>
       </div></section>
@@ -370,7 +365,7 @@
 
       <section class="section"><div class="wrap">
         <div class="promo-band">
-          <div><h2>Compre mais, <br>pague menos</h2><p>Levando a quantidade indicada, você paga o preço de atacado. ${P3_AUTO}</p><a class="btn btn-ghost" style="margin-top:16px" href="#/atacado">Ver todas (${tiered.length})</a></div>
+          <div><h2>Compre mais, <br>pague menos</h2><p>Levando a quantidade indicada, você paga o preço de atacado.</p><a class="btn btn-ghost" style="margin-top:16px" href="#/atacado">Ver todas (${tiered.length})</a></div>
           ${rail(tiered.slice(0, 12))}
         </div>
       </div></section>
@@ -500,11 +495,10 @@
             ${p.note ? `<div class="note-line" style="font-size:14px">${esc(p.note)}</div>` : ''}
             ${t ? `
               <div class="tiers">
-                <div class="t-head">${IC.tag}Preço por quantidade, aplicado automaticamente</div>
+                <div class="t-head">${IC.tag}Preço por quantidade, aplicado pela equipe ao confirmar o pedido</div>
                 <div class="t-row" data-tier="0"><span>1 a ${t.min - 1} unidades</span><b>${brl(p.price)} cada</b></div>
                 <div class="t-row" data-tier="1"><span>${t.min} unidades ou mais<span class="save">economize ${Math.round((1 - t.price / p.price) * 100)}%</span></span><b>${brl(t.price)} cada</b></div>
-              </div>
-              <div class="nudge" id="nudge"></div>` : ''}
+              </div>` : ''}
             ${p.off ? `
               <div class="off-box"><b>Produto indisponível no momento</b>Deixe seu WhatsApp e avisamos assim que chegar.
                 <form id="notify"><input placeholder="(51) 9 9999-9999" inputmode="tel" aria-label="WhatsApp"><button class="btn btn-blue">Avise-me</button></form>
@@ -543,16 +537,7 @@
       const inp = $('#pdp-step input');
       const upd = () => {
         const q = Math.max(1, parseInt(inp.value, 10) || 1);
-        const u = unitPrice(p, q);
-        $('#line-total').innerHTML = `Total: <b>${brl(u * q)}</b>${u < p.price ? ` · você economiza ${brl((p.price - u) * q)}` : ''}`;
-        if (t) {
-          $$('.t-row').forEach(r => r.classList.toggle('on', +r.dataset.tier === (q >= t.min ? 1 : 0)));
-          const n = $('#nudge');
-          n.classList.add('show');
-          if (q < t.min) { n.classList.remove('ok'); n.innerHTML = `Adicione mais <b>${t.min - q}</b> e pague <b>${brl(t.price)}</b> cada (economia de ${brl((p.price - t.price) * t.min)}).`; }
-          else { n.classList.add('ok'); n.innerHTML = `Preço de atacado ativado: <b>${brl(t.price)}</b> cada.`; }
-          $('#pdp-price').innerHTML = q >= t.min ? `${brl(t.price)} <small style="text-decoration:line-through">${brl(p.price)}</small>` : brl(p.price);
-        }
+        $('#line-total').innerHTML = `Total: <b>${brl(p.price * q)}</b>`;
       };
       $('#pdp-step').addEventListener('click', e => { const d = e.target.closest('[data-d]'); if (!d) return; inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) + +d.dataset.d); upd(); });
       inp.oninput = upd;
@@ -581,7 +566,7 @@
       document.title = `${arg} no atacado | Ki Distribuidora`;
     } else if (route === 'atacado') {
       if (listState.cat !== '#atacado') listState = { chip: 'Todos', sort: 'rel', showOff: false, cat: '#atacado' };
-      view = listPage({ crumbs: '<a href="#/">Início</a> › Preço de atacado', title: 'Compre mais, pague menos', sub: `Levando a quantidade indicada, você paga o preço de atacado. ${P3_AUTO}`, items: P.filter(p => p.tiers.length), chips: false, prop: '' });
+      view = listPage({ crumbs: '<a href="#/">Início</a> › Preço de atacado', title: 'Compre mais, pague menos', sub: 'Levando a quantidade indicada, você paga o preço de atacado. A equipe aplica o desconto ao confirmar o pedido no WhatsApp.', items: P.filter(p => p.tiers.length), chips: false, prop: '' });
       active = '#atacado';
       document.title = 'Preço de atacado | Ki Distribuidora';
     } else if (route === 'busca' && arg) {
@@ -667,7 +652,7 @@
     if (!p.off) {
       const inp = $('#pm-step input');
       const qty = () => Math.max(1, parseInt(inp.value, 10) || 1);
-      const upd = () => { const q = qty(), u = unitPrice(p, q); $('#pm-total').innerHTML = `Total: <b>${brl(u * q)}</b>`; };
+      const upd = () => { $('#pm-total').innerHTML = `Total: <b>${brl(p.price * qty())}</b>`; };
       $('#pm-step').onclick = e => { const d = e.target.closest('[data-d]'); if (!d) return; inp.value = Math.max(1, qty() + +d.dataset.d); upd(); };
       inp.oninput = upd;
       $('#pm-add').onclick = () => {
@@ -707,14 +692,15 @@
     const t = cartTotals();
     const lines = [];
     cartLines().forEach(({ p, q }) => {
-      const u = unitPrice(p, q);
+      const u = p.price, tr = p.tiers[0];
       lines.push(`• ${q}${p.unit === 'kg' ? ' kg' : '×'} ${p.name} — ${brl(u)}${p.unit === 'kg' ? '/kg' : ' cada'} = ${brl(u * q)}`);
+      if (tr && q >= tr.min) lines.push(`   Preço de atacado: ${brl(tr.price)} cada (a partir de ${tr.min})`);
       if (notes[p.id]) lines.push(`   Obs.: ${notes[p.id]}`);
     });
     const pickup = f.tipo === 'retirada';
     const addr = [[f.rua, f.num].filter(Boolean).join(', '), f.comp].filter(Boolean).join(' - ');
     const out = ['Olá! Fiz este pedido pelo site:', '', ...lines, '',
-      `Total${pickup ? '' : ' estimado'}: ${brl(t.total)}` + (t.saved > .001 ? ` (já com ${brl(t.saved)} de desconto de atacado)` : '')];
+      `Total${pickup ? '' : ' estimado'}: ${brl(t.total)}` + (cartLines().some(({ p, q }) => p.tiers[0] && q >= p.tiers[0].min) ? ' (sem o desconto de atacado)' : '')];
     out.push(pickup ? 'Vou retirar na loja.' : `Entrega: ${addr || 'endereço a informar'}${f.cep ? ` · CEP ${f.cep}` : ''}`);
     if (f.pay) out.push(`Pagamento na ${pickup ? 'retirada' : 'entrega'}: ${f.pay}${f.pay === 'Dinheiro' && f.troco ? ` · troco para ${f.troco}` : ''}`);
     if (f.cupom) out.push(`Cupom: ${f.cupom}`);
@@ -774,7 +760,7 @@
   }
 
   // API usada pelo assistente
-  window.KI = { P, byId, brl, esc, norm, unitPrice, search, addToCart, openCart, toast, cartTotals, IMG_FALLBACK };
+  window.KI = { P, byId, brl, esc, norm, search, addToCart, openCart, toast, cartTotals, IMG_FALLBACK };
 
   bind();
   setupSearch();

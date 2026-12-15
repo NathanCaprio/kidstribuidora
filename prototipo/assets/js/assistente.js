@@ -78,9 +78,9 @@
       if (pack && hits.some(p => pack.test(p.name))) hits = hits.filter(p => pack.test(p.name));
       if (hits[0] && qty > 0 && qty < 1000) {
         const p = hits[0]; K.addToCart(p.id, qty, true);
-        const u = K.unitPrice(p, qty), t = p.tiers[0];
+        const u = p.price, t = p.tiers[0];
         let extra = '';
-        if (t && qty >= t.min) extra = `<p>Com ${qty} unidades você paga o <b>preço de atacado: ${K.brl(u)}</b> cada 🎉 (economia de ${K.brl((p.price - u) * qty)}).</p>`;
+        if (t && qty >= t.min) extra = `<p>Com ${qty} unidades entra o <b>preço de atacado: ${K.brl(t.price)}</b> cada 🎉. A equipe aplica o desconto ao confirmar o pedido no WhatsApp.</p>`;
         else if (t) extra = `<p>Dica: levando <b>${t.min}</b>, cada um sai por <b>${K.brl(t.price)}</b>.</p>`;
         return reply(`<p>Adicionei <b>${qty}× ${K.esc(p.name)}</b> ao seu pedido. Subtotal: <b>${K.brl(u * qty)}</b>.</p>${extra}`, { sugs: ['Ver meu carrinho', 'Qual o prazo de entrega?', 'Formas de pagamento'] });
       }
@@ -96,7 +96,7 @@
       const t = K.cartTotals();
       if (!t.items) return reply('<p>Seu carrinho ainda está vazio. Quer uma sugestão para o seu tipo de negócio?</p>', { sugs: START_SUGS.slice(0, 2) });
       setTimeout(K.openCart, 900);
-      return reply(`<p>Você tem <b>${t.items} itens</b> no carrinho, total de <b>${K.brl(t.total)}</b>${t.saved > .001 ? `, já com <b>${K.brl(t.saved)}</b> de desconto de atacado` : ''}. Abri o carrinho: é só tocar em <b>Próximo</b>, conferir seus dados e o pagamento e finalizar. O pedido vai para a equipe pelo WhatsApp.</p>`);
+      return reply(`<p>Você tem <b>${t.items} itens</b> no carrinho, total de <b>${K.brl(t.total)}</b>. Abri o carrinho: é só tocar em <b>Próximo</b>, conferir seus dados e o pagamento e finalizar. O pedido vai para a equipe pelo WhatsApp.</p>`);
     }
 
     const kit = KITS.find(k => k.re.test(q));

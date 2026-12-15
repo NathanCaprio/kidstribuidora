@@ -2,7 +2,7 @@
 
 Prévia navegável para apresentar as propostas de melhoria ao cliente. HTML, CSS e JavaScript puros, sem build.
 
-As três propostas mantêm o WordPress atual e o plugin Drope Delivery como sistema de pedidos. Não há migração para WooCommerce: os recursos da proposta 3 (página por produto, preço por quantidade, IA no WhatsApp) são desenvolvidos sobre o Drope.
+As três propostas mantêm o WordPress atual e o plugin Drope Delivery como sistema de pedidos. Não há migração para WooCommerce: os recursos da proposta 3 (página por produto, IA no WhatsApp) são desenvolvidos sobre o Drope.
 
 ## Como abrir
 
