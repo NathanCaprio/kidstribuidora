@@ -189,7 +189,8 @@
     }
     body.innerHTML = lines.map(({ p, q }) => {
       const u = unitPrice(p, q), tr = p.tiers[0];
-      const uTxt = u < p.price ? `<s>${brl(p.price)}</s><em>${brl(u)}</em> cada` : `${brl(u)} ${p.unit === 'kg' ? 'o kg' : 'cada'}`;
+      // preço de atacado calculado sozinho na sacola: proposta 3 (nas propostas 1 e 2 a equipe aplica ao confirmar no WhatsApp)
+      const uTxt = u < p.price ? `<s>${brl(p.price)}</s><em>${brl(u)}</em> cada <span class="ptag">Proposta 3</span>` : `${brl(u)} ${p.unit === 'kg' ? 'o kg' : 'cada'}`;
       const hint = tr && q < tr.min ? `<div class="c-hint" data-prop="3">Leve mais ${tr.min - q} e pague ${brl(tr.price)} cada</div>` : '';
       // produto, valor, − / + para mudar a quantidade na própria sacola e lixeira; a observação é escrita antes de adicionar
       return `<div class="c-line">
