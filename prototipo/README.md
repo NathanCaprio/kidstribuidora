@@ -11,7 +11,7 @@ Dê dois cliques em `index.html`. Também funciona por qualquer servidor estáti
 | Página | O que mostra |
 | --- | --- |
 | `index.html` | Apresentação: site atual e novo lado a lado no celular, e um card por proposta |
-| `loja.html` | A loja nova: home, categorias (`#/c/Embalagens`), produto (`#/p/347`), busca, carrinho e envio do pedido pelo WhatsApp |
+| `loja.html` | A loja nova: home, categorias (`#/c/Embalagens`), janelinha do produto ao clicar num card (como no Drope), página completa do produto (`#/p/347`, proposta 3), busca, carrinho e envio do pedido pelo WhatsApp |
 | `loja.html?chat=1` | A loja já com o assistente aberto (proposta 2) |
 | `whatsapp.html` | Conversa simulada da IA no WhatsApp montando um pedido (proposta 3) |
 

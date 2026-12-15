@@ -230,10 +230,10 @@
   function card(p) {
     const t = p.tiers[0];
     return `<article class="card${p.off ? ' is-off' : ''}">
-      <a class="img" href="#/p/${p.id}"><img loading="lazy" src="${p.img}" alt="${esc(p.name)}" onerror="${IMG_FALLBACK}"></a>
+      <a class="img" href="#/p/${p.id}" data-pop="${p.id}"><img loading="lazy" src="${p.img}" alt="${esc(p.name)}" onerror="${IMG_FALLBACK}"></a>
       <div class="badges">${t ? '<span class="badge badge-atac">Preço de atacado</span>' : ''}${p.off ? '<span class="badge badge-off">Indisponível</span>' : ''}${p.unit === 'kg' ? '<span class="badge badge-kg">Preço por kg</span>' : ''}</div>
       <div class="body">
-        <a class="name" href="#/p/${p.id}">${esc(p.name)}</a>
+        <a class="name" href="#/p/${p.id}" data-pop="${p.id}">${esc(p.name)}</a>
         <div class="price">${brl(p.price)}${p.unit === 'kg' ? '<small> /kg</small>' : ''}</div>
         ${t ? `<div class="tier-line">A partir de ${t.min} un: ${brl(t.price)} cada</div>` : ''}
         ${p.note ? `<div class="note-line">${esc(p.note)}</div>` : ''}
@@ -342,7 +342,7 @@
         <div class="hero-card">
           <h3>Compre mais, pague menos</h3>
           <p>Levando a quantidade indicada, você paga o preço de atacado. ${P3_AUTO}</p>
-          ${heroPicks.map(p => `<a class="mini" href="#/p/${p.id}"><img src="${p.img}" alt="" onerror="${IMG_FALLBACK}"><div>${esc(p.name)}<b>${p.tiers[0].min}+ un: ${brl(p.tiers[0].price)}</b></div><s>${brl(p.price)}</s></a>`).join('')}
+          ${heroPicks.map(p => `<a class="mini" href="#/p/${p.id}" data-pop="${p.id}"><img src="${p.img}" alt="" onerror="${IMG_FALLBACK}"><div>${esc(p.name)}<b>${p.tiers[0].min}+ un: ${brl(p.tiers[0].price)}</b></div><s>${brl(p.price)}</s></a>`).join('')}
         </div>
       </div></section>
 
@@ -638,7 +638,48 @@
     if (ckStep === 'fim') { ckStep = 'sacola'; renderDrawer(); } // pedido anterior já concluído: reabre na sacola
     $('#drawer').classList.add('open'); $('#overlay').classList.add('open');
   };
-  const closeAll = () => { $('#drawer').classList.remove('open'); $('#overlay').classList.remove('open'); };
+  const closeAll = () => { $('#drawer').classList.remove('open'); $('#pmodal').classList.remove('open'); $('#overlay').classList.remove('open'); };
+
+  // ---------- janelinha do produto (todas as propostas) ----------
+  // Como no Drope: clicar no produto abre uma janela no cardápio com foto, descrição, observação e quantidade,
+  // sem endereço próprio. A página completa do produto, com endereço e aparecendo no Google, é da proposta 3.
+  function openProduct(id) {
+    const p = byId.get(id); if (!p) return;
+    const t = p.tiers[0], box = $('#pm-box');
+    box.innerHTML = `
+      <button class="x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="pm-img"><img src="${p.img}" alt="${esc(p.name)}" onerror="${IMG_FALLBACK}"></div>
+      <span class="pm-cat">${p.cat}</span>
+      <h3 id="pm-name">${esc(p.name)}</h3>
+      <div class="price">${brl(p.price)}${p.unit === 'kg' ? '<small> /kg</small>' : ''}</div>
+      ${t ? `<div class="tier-line">A partir de ${t.min} un: ${brl(t.price)} cada</div>` : ''}
+      ${p.note ? `<div class="note-line">${esc(p.note)}</div>` : ''}
+      ${p.desc ? `<p class="pm-desc">${esc(p.desc)}</p>` : ''}
+      ${p.off ? `<div class="off-box"><b>Produto indisponível no momento</b>Volte em breve ou fale com a equipe no WhatsApp.</div>` : `
+        <label class="pdp-note"><span>Alguma observação?</span><input id="pm-note" placeholder="Ex.: cor, tamanho, corte"></label>
+        <div class="buy">
+          <div class="stepper" id="pm-step"><button data-d="-1" aria-label="Menos">−</button><input value="1" inputmode="numeric" aria-label="Quantidade"><button data-d="1" aria-label="Mais">+</button></div>
+          <button class="btn btn-primary" id="pm-add">${IC.cart}Adicionar</button>
+        </div>
+        <div class="line-total" id="pm-total"></div>`}
+      <a class="pm-full" href="#/p/${p.id}" data-prop="3">Ver página completa do produto →</a>`;
+    if (!p.off) {
+      const inp = $('#pm-step input');
+      const qty = () => Math.max(1, parseInt(inp.value, 10) || 1);
+      const upd = () => { const q = qty(), u = unitPrice(p, q); $('#pm-total').innerHTML = `Total: <b>${brl(u * q)}</b>`; };
+      $('#pm-step').onclick = e => { const d = e.target.closest('[data-d]'); if (!d) return; inp.value = Math.max(1, qty() + +d.dataset.d); upd(); };
+      inp.oninput = upd;
+      $('#pm-add').onclick = () => {
+        const obs = $('#pm-note').value.trim();
+        if (obs) { notes[p.id] = obs; saveNotes(); }
+        closeAll();
+        addToCart(p.id, qty());
+      };
+      upd();
+    }
+    $('#pmodal').classList.add('open'); $('#overlay').classList.add('open');
+    box.scrollTop = 0; $('.x', box).focus();
+  }
   let toastT;
   function toast(html) {
     const t = $('#toast'); t.innerHTML = html; t.classList.add('show');
@@ -689,6 +730,10 @@
       const el = e.target;
       const step = el.closest('[data-step] [data-d]');
       if (step) { const inp = step.parentElement.querySelector('input'); inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) + +step.dataset.d); return; }
+      const pop = el.closest('[data-pop]');
+      // na página completa do produto (proposta 3), os produtos relacionados abrem a página deles, não a janelinha
+      if (pop && !location.hash.startsWith('#/p/')) { e.preventDefault(); openProduct(+pop.dataset.pop); return; }
+      if (el === $('#pmodal')) { closeAll(); return; }
       // − / + na sacola: o − para em 1 (para tirar o item, a lixeira)
       const cstep = el.closest('[data-cart-step] [data-d]');
       if (cstep) { const id = +cstep.closest('[data-cart-step]').dataset.cartStep; setQty(id, Math.max(1, (cart[id] || 0) + +cstep.dataset.d)); return; }

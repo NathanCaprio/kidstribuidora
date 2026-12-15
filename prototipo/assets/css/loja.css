@@ -360,13 +360,25 @@ h1, h2, h3 { font-family: var(--font-head); margin: 0; line-height: 1.15; }
 .cart-empty { text-align: center; padding: 50px 10px; color: var(--muted); }
 .cart-empty img { width: 110px; margin: 0 auto 10px; }
 
-/* ---------- Modal de checkout ---------- */
+/* ---------- Janelinha do produto ---------- */
 .modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .modal.open { opacity: 1; pointer-events: auto; }
 .modal-box { background: #fff; border-radius: 20px; width: min(480px, 100%); max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg); padding: 26px; position: relative; }
 .modal-box .x { position: absolute; top: 14px; right: 14px; }
 .modal-box h3 { font-size: 20px; margin-bottom: 4px; }
 .modal-box .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+.pm-box { width: min(440px, 100%); }
+.pm-img { border: 1px solid var(--line); border-radius: 14px; display: grid; place-items: center; height: 230px; padding: 16px; margin: 26px 0 14px; }
+.pm-img img { max-height: 196px; object-fit: contain; }
+.pm-cat { color: var(--blue); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+.pm-box h3 { margin: 2px 32px 6px 0; }
+.pm-box .price { font-size: 26px; }
+.pm-box .tier-line { display: inline-block; }
+.pm-desc { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+.pm-box .pdp-note { margin-top: 16px; }
+.pm-box .line-total { margin-bottom: 14px; }
+.pm-full { display: block; text-align: center; font-size: 14px; font-weight: 600; color: var(--blue); padding: 12px; border-top: 1px solid var(--line); }
+.pm-full:hover { text-decoration: underline; }
 .field { display: grid; gap: 4px; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .field input { height: 44px; border-radius: 10px; border: 1.5px solid var(--line); padding: 0 12px; font-weight: 500; color: var(--ink); }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
