@@ -184,6 +184,11 @@ h1, h2, h3 { font-family: var(--font-head); margin: 0; line-height: 1.15; }
 .tier-line { font-size: 12.5px; color: var(--green); background: var(--green-50); border-radius: 8px; padding: 5px 8px; margin-top: 6px; font-weight: 600; }
 .note-line { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .card .actions { margin-top: auto; padding-top: 12px; display: flex; gap: 8px; }
+/* card: − 1 + ocupa o espaço e o botão de adicionar é só o ícone do carrinho, na mesma linha */
+.card .stepper { flex: 1; min-width: 0; justify-content: space-between; }
+.card .stepper input { flex: 1; min-width: 0; width: auto; }
+.card .add-ic { flex: none; width: 44px; padding: 0; }
+.card .add-ic svg { width: 20px; height: 20px; }
 .add { flex: 1; height: 40px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .add:hover { background: var(--blue-600); }
 .add svg { width: 18px; height: 18px; }
@@ -293,6 +298,8 @@ h1, h2, h3 { font-family: var(--font-head); margin: 0; line-height: 1.15; }
 .c-line .r b { display: block; margin-bottom: 6px; }
 .c-ctrl { display: flex; align-items: center; gap: 4px; }
 .c-line .stepper { height: 32px; }
+.c-line.just-added { animation: just-added 1.6s ease-out; }
+@keyframes just-added { from { background: var(--blue-50); } to { background: transparent; } }
 .c-line .stepper button:disabled { color: var(--muted); opacity: .45; cursor: default; background: none; }
 .c-line .stepper button { width: 28px; font-size: 16px; }
 .c-line .stepper input { width: 30px; font-size: 13px; }
@@ -516,10 +523,10 @@ body.show-tags .tag-toggle i::after { left: 13px; }
   .card .body { padding: 2px 10px 10px; }
   .card .name { font-size: 13px; }
   .price { font-size: 17px; }
-  .card .actions { flex-direction: column; }
-  .card .stepper { width: 100%; justify-content: space-between; }
   .add { height: 38px; font-size: 13px; }
-  .card .actions .add { flex: none; width: 100%; }
+  .card .stepper { height: 38px; }
+  .card .stepper button { width: 30px; }
+  .card .add-ic { width: 40px; }
   .car-btn { width: 34px; height: 34px; }
   .car-btn svg { width: 16px; height: 16px; }
   .car-btn.prev { left: -8px; }

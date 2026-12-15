@@ -81,10 +81,13 @@
   function addToCart(id, q = 1, silent = false) {
     const p = byId.get(+id); if (!p || p.off) return;
     cart[id] = (cart[id] || 0) + q;
+    if (!silent) ckStep = 'sacola'; // adicionar sempre mostra a sacola, mesmo se o cliente estava em Dados ou Pagamento
     saveCart();
-    if (silent) return;
-    const msg = `<span>Adicionado: <b>${esc(p.name)}</b></span>`;
-    toast(msg + ' <a href="#" data-open-cart>Ver carrinho</a>');
+    if (silent) return; // o assistente adiciona sem abrir o carrinho, para não tampar a conversa
+    // ao adicionar pelo card, pela janelinha ou pela página do produto, abre o carrinho lateral com o item marcado
+    openCart();
+    const line = $(`#cart-body [data-cart-step="${p.id}"]`);
+    if (line) { const row = line.closest('.c-line'); row.classList.add('just-added'); row.scrollIntoView({ block: 'nearest' }); }
   }
   function setQty(id, q) { if (q <= 0) { delete cart[id]; delete notes[id]; saveNotes(); } else cart[id] = q; saveCart(); }
 
@@ -235,7 +238,7 @@
         ${p.note ? `<div class="note-line">${esc(p.note)}</div>` : ''}
         <div class="actions">${p.off
           ? `<a class="add notify" href="#/p/${p.id}">Avise-me quando chegar</a>`
-          : `<div class="stepper" data-step><button data-d="-1" aria-label="Menos">−</button><input value="1" inputmode="numeric" aria-label="Quantidade"><button data-d="1" aria-label="Mais">+</button></div><button class="add" data-add="${p.id}">${IC.cart}Adicionar</button>`}
+          : `<div class="stepper" data-step><button data-d="-1" aria-label="Menos">−</button><input value="1" inputmode="numeric" aria-label="Quantidade"><button data-d="1" aria-label="Mais">+</button></div><button class="add add-ic" data-add="${p.id}" aria-label="Adicionar ${esc(p.name)}" title="Adicionar">${IC.cart}</button>`}
         </div>
       </div>
     </article>`;
