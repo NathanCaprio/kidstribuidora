@@ -55,7 +55,6 @@
     .b.me time::after { content: " ✓✓"; color: #53bdeb; }
     .b .ai { display: block; font-size: 10.5px; font-weight: 700; color: var(--blue); margin-bottom: 2px; }
     .b .tot { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed #d5dbe5; font-weight: 700; }
-    .b .save { color: var(--green); font-weight: 700; }
     .pixcard { margin-top: 6px; background: #f3f6fb; border-radius: 8px; padding: 8px; font-size: 11.5px; color: #54656f; word-break: break-all; white-space: normal; }
     .pixcard b { color: var(--ink); display: block; font-size: 12.5px; margin-bottom: 2px; }
     .typing { align-self: flex-start; background: #fff; border-radius: 10px; padding: 10px 12px; display: flex; gap: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
@@ -84,10 +83,9 @@
     <section>
       <span class="tag">PROPOSTA 3</span>
       <h1>Uma IA no WhatsApp que atende e monta o pedido sozinha</h1>
-      <p class="lead">O cliente escreve do jeito que já está acostumado. A IA consulta preço e disponibilidade na loja, aplica o preço de atacado, envia o Pix e avisa quando o pedido sai.</p>
+      <p class="lead">O cliente escreve do jeito que já está acostumado. A IA consulta preço e disponibilidade na loja, monta o pedido, envia o Pix e avisa quando o pedido sai.</p>
       <ul class="feats" id="feats">
         <li data-f="1"><span class="ck">✓</span><div><b>Entende o pedido escrito do jeito do cliente</b><span>“2 fardos de caixa de pizza 35” vira o produto certo, com preço</span></div></li>
-        <li data-f="2"><span class="ck">✓</span><div><b>Aplica o preço de atacado sozinha</b><span>Levou 6 milhos? O desconto entra na hora</span></div></li>
         <li data-f="3"><span class="ck">✓</span><div><b>Lembra o histórico do cliente</b><span>Sugere o que ele costuma levar e o endereço de sempre</span></div></li>
         <li data-f="4"><span class="ck">✓</span><div><b>Gera o Pix e confirma o pagamento</b><span>Sem ninguém da equipe conferir comprovante</span></div></li>
         <li data-f="5"><span class="ck">✓</span><div><b>Avisa quando o pedido sai para entrega</b><span>E passa para um atendente quando o cliente pedir</span></div></li>
@@ -118,19 +116,18 @@
   (function () {
     const P = new Map(window.CATALOGO.map(p => [p.id, p]));
     const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    const unit = (p, q) => p.tiers.reduce((u, t) => (q >= t.min ? t.price : u), p.price);
     const pizza = P.get(536), milho = P.get(347), queijo = P.get(516);
-    const l1 = 2 * unit(pizza, 2), l2 = 6 * unit(milho, 6), l3 = 3 * queijo.price, fee = 8;
-    const saved = 6 * (milho.price - unit(milho, 6));
+    // preço normal do catálogo: o desconto de atacado não é aplicado automaticamente
+    const l1 = 2 * pizza.price, l2 = 6 * milho.price, l3 = 3 * queijo.price, fee = 8;
     const sub = l1 + l2, total = l1 + l2 + l3 + fee;
 
     const script = [
       { day: 'HOJE' },
       { me: 'Bom dia! Preciso de 2 fardos de caixa de pizza 35 branca e 6 milho predilecta', t: '09:12', f: 1 },
-      { ki: `Bom dia, Carla! 😊 Já separei:\n\n• 2× ${pizza.name} — ${brl(unit(pizza, 2))} cada = ${brl(l1)}\n• 6× ${milho.name} — <span class="save">${brl(unit(milho, 6))} cada (preço de atacado 🎉)</span> = ${brl(l2)}<span class="tot">Subtotal: ${brl(sub)}</span>`, t: '09:12', f: 2 },
+      { ki: `Bom dia, Carla! 😊 Já separei:\n\n• 2× ${pizza.name} — ${brl(pizza.price)} cada = ${brl(l1)}\n• 6× ${milho.name} — ${brl(milho.price)} cada = ${brl(l2)}<span class="tot">Subtotal: ${brl(sub)}</span>`, t: '09:12' },
       { ki: `Na última compra você também levou <b>${queijo.name}</b>. Quer incluir?`, t: '09:12', f: 3 },
       { me: 'Isso, 3 kg de queijo', t: '09:13' },
-      { ki: `Feito! 3 kg de ${queijo.name} = ${brl(l3)}\n\nEntrega amanhã na Av. Ipiranga, 1000, como sempre?\nTaxa de entrega: ${brl(fee)}<span class="tot">Total: ${brl(total)}</span>Você economizou <span class="save">${brl(saved)}</span> com preço de atacado.`, t: '09:13' },
+      { ki: `Feito! 3 kg de ${queijo.name} = ${brl(l3)}\n\nEntrega amanhã na Av. Ipiranga, 1000, como sempre?\nTaxa de entrega: ${brl(fee)}<span class="tot">Total: ${brl(total)}</span>`, t: '09:13' },
       { me: 'Sim, pago no pix', t: '09:14' },
       { ki: `Perfeito! Aqui está o Pix copia e cola 👇<div class="pixcard"><b>Pix · ${brl(total)}</b>00020126580014br.gov.bcb.pix0136ki-distribuidora-exemplo5204000053039865406${total.toFixed(2)}5802BR</div>\nAssim que o pagamento cair, eu confirmo por aqui.`, t: '09:14', f: 4 },
       { sys: 'Pagamento recebido automaticamente' },
